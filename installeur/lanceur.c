@@ -29,7 +29,7 @@ static int ecoute(void) { // le serveur répond-il ?
 static int app(const WCHAR *exe, WCHAR *out) { WCHAR k[300]; DWORD n = N * sizeof(WCHAR); _snwprintf(k, 300, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\%s", exe); if (RegGetValueW(HKEY_LOCAL_MACHINE, k, NULL, RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, NULL, out, &n) && (n = N * sizeof(WCHAR), RegGetValueW(HKEY_CURRENT_USER, k, NULL, RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, NULL, out, &n))) return 0; if (out[0] == '"') { memmove(out, out + 1, wcslen(out) * sizeof(WCHAR)); WCHAR *q = wcschr(out, '"'); if (q) *q = 0; } return GetFileAttributesW(out) != INVALID_FILE_ATTRIBUTES; }
 static HANDLE fenetre(void) { // vraie fenêtre de jeu, sans barre d'adresse
   WCHAR e[N], c[N * 3]; if (!app(L"msedge.exe", e) && !app(L"chrome.exe", e)) { ShellExecuteW(NULL, L"open", L"http://localhost:7777/", NULL, NULL, SW_SHOWNORMAL); return NULL; }
-  _snwprintf(c, N * 3, L"\"%s\" --app=http://localhost:%d/ --user-data-dir=\"%s\\fenetre\" --start-maximized --no-first-run --no-default-browser-check --disable-background-mode --disable-sync --autoplay-policy=no-user-gesture-required", e, PORT, data);
+  _snwprintf(c, N * 3, L"\"%s\" --app=http://localhost:%d/ --user-data-dir=\"%s\\fenetre\" --start-maximized --no-first-run --no-default-browser-check --disable-background-mode --disable-sync --disable-features=Translate,msEdgeTranslate --autoplay-policy=no-user-gesture-required", e, PORT, data);
   STARTUPINFOW si = {sizeof si}; PROCESS_INFORMATION pi; if (!CreateProcessW(NULL, c, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) return NULL; CloseHandle(pi.hThread); return pi.hProcess;
 }
 typedef struct { DWORD pid; HWND h; } Cherche;
