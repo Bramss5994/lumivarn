@@ -7,8 +7,8 @@ function Fenetres { Get-CimInstance Win32_Process | Where-Object { $_.Name -in '
 Start-Process .\Lumivarn-Installation.exe /S -Wait; if (!(Test-Path "$I\Lumivarn.exe")) { throw 'installation absente' }; if (!(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Lumivarn.lnk")) { throw 'raccourci absent' }; Write-Host 'OK : installation'
 $v = Get-Content "$I\actuel.txt"
 # fausse version plus récente, servie en local
-$W = "$PWD\web"; Copy-Item "$I\jeu\$v" $W -Recurse; $m = Get-Content "$W\manifeste.json" -Raw | ConvertFrom-Json; $m.version = '99.0.0'; [IO.File]::WriteAllText("$W\manifeste.json", ($m | ConvertTo-Json -Depth 5)); [IO.File]::WriteAllText("$PWD\web.js", "require('http').createServer((q,r)=>require('fs').readFile('web'+q.url,(e,d)=>{r.writeHead(e?404:200);r.end(d)})).listen(7901)")
-$s = Start-Process "$I\moteur\node.exe" web.js -PassThru -WindowStyle Hidden; $env:LUMI_MAJ = 'http://127.0.0.1:7901'
+$W = "$PWD\web"; Copy-Item "$I\jeu\$v" $W -Recurse; $m = Get-Content "$W\manifeste.json" -Raw | ConvertFrom-Json; $m.version = '99.0.0'; [IO.File]::WriteAllText("$W\manifeste.json", ($m | ConvertTo-Json -Depth 5)); [IO.File]::WriteAllText("$PWD\web.cjs", "require('http').createServer((q,r)=>require('fs').readFile('web'+q.url,(e,d)=>{r.writeHead(e?404:200);r.end(d)})).listen(7901)")
+$s = Start-Process "$I\moteur\node.exe" web.cjs -PassThru -WindowStyle Hidden; $env:LUMI_MAJ = 'http://127.0.0.1:7901'
 $p = Start-Process "$I\Lumivarn.exe" -PassThru; Attends 'le jeu répond' { Etat }; Attends 'fenêtre ouverte' { Fenetres }; Start-Sleep 12; Photo 'windows-titre'
 Attends 'mise à jour prête' { (Etat).state -eq 'pret' }
 Invoke-WebRequest http://localhost:7777/relancer -Method POST -Headers @{ Origin = 'http://localhost:7777' } -UseBasicParsing | Out-Null; Attends 'relancé en 99.0.0' { (Etat).version -eq '99.0.0' }
