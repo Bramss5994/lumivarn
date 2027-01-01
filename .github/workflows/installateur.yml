@@ -40,3 +40,13 @@ jobs:
         run: |
           V=v$(jq -r .version manifeste.json)
           gh release view "$V" >/dev/null 2>&1 && gh release upload "$V" Lumivarn-Installation.exe --clobber || gh release create "$V" Lumivarn-Installation.exe --target "$GITHUB_SHA" --title "Lumivarn ${V#v}" --notes "Télécharge Lumivarn-Installation.exe et ouvre-le. Si tu as déjà le jeu, il se met à jour tout seul."
+  photos:
+    needs: essai
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: photos, path: photos }
+      - run: git config user.name essai && git config user.email essai@users.noreply.github.com && git checkout -q --orphan photos && git rm -rfq --cached . && git add -f photos && git commit -qm photos && git push -qf origin photos

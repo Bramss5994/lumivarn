@@ -12,7 +12,7 @@ $s = Start-Process "$I\moteur\node.exe" web.cjs -PassThru -WindowStyle Hidden; $
 $p = Start-Process "$I\Lumivarn.exe" -PassThru; Attends 'le jeu répond' { Etat }; Attends 'fenêtre ouverte' { Fenetres }; Start-Sleep 12; Photo 'windows-titre'
 Attends 'mise à jour prête' { (Etat).state -eq 'pret' }
 Invoke-WebRequest http://localhost:7777/relancer -Method POST -Headers @{ Origin = 'http://localhost:7777' } -UseBasicParsing | Out-Null; Attends 'relancé en 99.0.0' { (Etat).version -eq '99.0.0' }
-Start-Sleep 5; Photo 'windows-apres-maj'
+Start-Sleep 8; Photo 'windows-apres-maj'; Write-Host 'Fenêtres :' (Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "$($_.Name)=$($_.MainWindowTitle)" })
 Get-Process | Where-Object { $_.MainWindowTitle -match 'Lumivarn' } | ForEach-Object { $_.CloseMainWindow() | Out-Null }
 Attends 'tout se ferme avec la fenêtre' { $p.HasExited -and !(Get-Process node -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $s.Id }) } 30
 if (!(Test-Path "$D\sauvegarde\monde2.json")) { throw 'sauvegarde absente' }; Write-Host 'OK : sauvegarde écrite'
