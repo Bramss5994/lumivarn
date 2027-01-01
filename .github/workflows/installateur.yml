@@ -12,6 +12,7 @@ jobs:
         with: { node-version: 22 }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis && pip install --break-system-packages -q ziglang==0.17.1
       - run: node tests/maj.mjs
+      - run: curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 && chmod +x /tmp/cloudflared && for i in 1 2 3; do LUMI_TUNNEL=/tmp/cloudflared timeout 120 node tests/tunnel.mjs && exit 0; sleep 10; done; exit 1
       - run: bash installeur/construire.sh "$RUNNER_TEMP/b" && cp "$RUNNER_TEMP/b/Lumivarn-Installation.exe" .
       - uses: actions/upload-artifact@v4
         with: { name: installateur, path: Lumivarn-Installation.exe }
