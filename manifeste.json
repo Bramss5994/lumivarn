@@ -1,5 +1,5 @@
 {
-"version": "2.1.0",
+"version": "2.1.1",
 "files": {
 "assets/b.json": "eba17730796bc33071c22b661756e7d409b1be97c435ea6cc0292a10f9765038",
 "assets/b/0.webp": "a7b5db12e4c60cc5b25fd14773e345fef0cfd0cda38f977111dcaa19049f910f",
@@ -994,15 +994,16 @@
 "assets/t/nuage2.webp": "0fbf61e19f60ca57e0c801c2d230fa442301832bffce236f51b538490273c59f",
 "assets/t/volant.webp": "f702bdf2f172b2acc5f8bd0b86a1e5af60f11629e97f11bf4c68c19a342d077e",
 "client/audio.js": "9feb50cedcf717d1396f577e9f115bebb8271b6af400d8ed797beb422ba2209b",
-"client/carte.js": "49d6cdb01f3b1dadf2a51df95ba0deb6572cd28f9ee37478cb212d5f7e45213b",
+"client/carte.js": "ee1e42952f2f2d3a65a1b445b603f2d4341d8a06c10093de98b75bd61b9115ef",
 "client/fx.js": "603a2dee8981e0deacf8ddf83fe4b0a8def640dea8cead54bb103d50d50b1538",
-"client/game.js": "60ff7663307d256ad2ab19346a811cd716d834277e96bc250416f7585228f085",
-"client/gfx.js": "249a9ee8fec4f5f3856fb25739486337e23979cf8d2d70471d0cd7ea8b611a2b",
+"client/game.js": "f4ea57bd5dfe56307790539ef28a467cc52f67b14b1b511286f742d74ef99eef",
+"client/gfx.js": "54ac2f931cc6425073b116e687ded803934bded2e868a8323d41784397fef2e4",
 "client/icones.js": "00d380e3f78d314a9e7725bcb49d75b0b531ef9c7f1b8bb6660b6905f77b4860",
 "client/index.html": "3cd669826328f81abad5b604b801dc4518f7fd586fbc57b0346fdf42b501e2e5",
 "client/manette.js": "a6f279a3d0622888c9396b4ce6e3fc7ab958a42fe4906396725c2a42c683c4e8",
-"client/mini.js": "f660d31ed4d0862553498cadec7ff2c88827cdc142d203ed44a095f11b6de2ec",
+"client/mini.js": "da7308e052f479a7fcac7caa8f862f04c2779ffdb6359a874450f3c810969bce",
 "client/salles.js": "f09cd7a572ad82f39b20597ef18e0ada847206148cf004745aa68b95a6ae4945",
+"client/sol.js": "a0cb6891c8da5635d12b3b6c57acc57e227aa1e33de7a1c7e7a5d2368e839dda",
 "client/style.css": "c8d1af0884ffdbc61bb177c03fd8cb22cb47246d8a3e7527b426141025acb206",
 "client/titre.js": "a6bad9b2aaa95fe3d945bdfd97af68b31192c5c7990318d1ae750dc8209adb4a",
 "maj.js": "549291edbe551197342473e1ab8c7667c895414a8a4563e9700fd8d887b49724",
@@ -1013,6 +1014,6 @@
 "shared/battle.js": "d31979c6f3de25f6235648fea1cb3b4bd92b6ef9a89d0687e398a9e12b2d8683",
 "shared/data.js": "68edafe332ed07d3dd406a0f94b331ae8796c44bc14ebd424e0419431e0d556d",
 "shared/interieurs.js": "819f5d1980e7c9d35b5be4c8fd81adfb61a806722267a5440fe79b9d013e71f2",
-"shared/world.js": "028407c656e8fdf3a86031588e0cd989c1a15e59e633c7d49f40d7c8d18f54a1"
+"shared/world.js": "828fa2a3cbec5656ab52c421500c54eb58c8746a5559a7f3543a4f4b82b36db3"
 }
 }
