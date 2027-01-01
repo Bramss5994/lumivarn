@@ -1,7 +1,7 @@
 // Bande originale de Lumivarn, composée par le code : thèmes, ambiances et bruitages synthétisés en direct.
 let ctx, out, bus = {}, rev, timer, amb = [], cur = null, curA = null, vol = { m: .55, s: .7, a: .5 }; const NB = {};
 try { vol = { ...vol, ...JSON.parse(localStorage.getItem('lumi-son2') || '{}') }; } catch { }
-export const volumes = vol; export function setVol(k, v) { vol[k] = v; if (bus[k]) bus[k].gain.value = v * LV[k]; try { localStorage.setItem('lumi-son2', JSON.stringify(vol)); } catch { } } const LV = { m: .34, s: .5, a: .32 };
+export const volumes = vol; export function setVol(k, v) { vol[k] = v; if (bus[k]) bus[k].gain.value = v * LV[k]; try { localStorage.setItem('lumi-son2', JSON.stringify(vol)); } catch { } } const LV = { m: .62, s: .5, a: .95 };
 function rng(s) { let a = s * 7919 + 17; return () => (a = (a * 16807) % 2147483647) / 2147483647; }
 export function init() {
   if (ctx) return ctx.resume(); ctx = new AudioContext(); const cp = ctx.createDynamicsCompressor(); cp.threshold.value = -16; cp.connect(ctx.destination); out = cp; for (const k of ['m', 's', 'a']) { bus[k] = ctx.createGain(); bus[k].gain.value = vol[k] * LV[k]; bus[k].connect(out); }

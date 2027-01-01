@@ -1,5 +1,5 @@
 {
-"version": "1.0.0",
+"version": "1.0.1",
 "files": {
 "assets/c.json": "6b7d7769740dd2f1211bfca8a412dad96f2185ec9bfa9a64d4e5418cb50f4148",
 "assets/c/0.webp": "7946d849937ceb3ee041f495721d3f8884d6f234886d75af27db5d5b3d796ad8",
@@ -525,7 +525,7 @@
 "assets/p/style3_f.webp": "973fa2858aa5f3c2a551f9d285fc45fe811ea29a996758d7b63cc3a9e2de5908",
 "assets/p/style3_fm.png": "b337bd989ebb02039e97f37f4e01063b2389779183725525d5fef253df19afaf",
 "assets/p/style3m.png": "442ad9b996b0f2e0e5ccacc39ab3bb981c0ccb827eca87fdf84e0db84b42ee47",
-"client/audio.js": "6bf04934ee0cfbbd474f85553542ab598f8847447cd3b30d28ed3e4e16c184e2",
+"client/audio.js": "47235b2c61c213fec19684d1a39e34967a8ca78c542f1acc3272417c50434fb5",
 "client/fx.js": "108d64134e01162de047eb6c72dcb3b89ddec500b4d522ceb618848ff085ac1e",
 "client/game.js": "32698ad346e887da6a6f988e7649246fa0ea6ad7c7b63395e8da5650145d4b5a",
 "client/index.html": "bd154dd11364d7e14841445046cd045259bf027ba0f0edcf75fe39841f9126a4",
