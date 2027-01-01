@@ -12,6 +12,16 @@ Les mises à jour arrivent ensuite toutes seules : le jeu les télécharge en ar
 
 Dans le jeu : Amis (touche F), puis « Créer un lien d'invitation Internet ». Aucun port à ouvrir. Les amis jouent dans leur navigateur, sans rien installer. Le lien passe par un tunnel gratuit de Cloudflare et s'arrête avec la partie.
 
+## Un monde ouvert jour et nuit
+
+Sur un petit serveur loué (Debian ou Ubuntu, 1 Go de mémoire suffit), en root :
+
+```
+curl -fsSL https://raw.githubusercontent.com/Bramss5994/lumivarn/main/serveur/installer.sh | bash
+```
+
+La commande affiche le lien permanent à partager. Le monde se met à jour tout seul quand personne ne joue.
+
 ## Publier une mise à jour
 
 1. Modifier le jeu (`server.js`, `client/`, `shared/`, `assets/`).

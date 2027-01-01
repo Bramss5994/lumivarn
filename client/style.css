@@ -48,3 +48,4 @@ input,select{background:#fff;border:3px solid var(--ink);border-radius:10px;padd
 @media(prefers-reduced-motion:no-preference){.win{animation:win .18s}@keyframes win{from{translate:0 16px;opacity:0}}#toasts>div{animation:in .2s}@keyframes in{from{translate:0 -14px;opacity:0}}.hero img{animation:br 3s infinite ease-in-out}@keyframes br{50%{transform:scaleY(1.025) translateY(-2px)}}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 #title.new .logo{font-size:52px}#title.new .sub{display:none}#title.new #login{margin-top:12px;padding:14px 20px}#title.new .looks{margin:4px 0}#title.new .looks canvas{width:78px;height:104px}#bar button{padding:6px 10px}
+#login .grow input{width:100%}
