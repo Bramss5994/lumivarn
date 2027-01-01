@@ -108,18 +108,40 @@ export const RARITY = [
   { name: 'Commune', color: '#b9c0c9', w: 10, k: 1, lamp: 1 }, { name: 'Peu commune', color: '#6fd08c', w: 5, k: 1.03, lamp: .85 }, { name: 'Rare', color: '#62b4ff', w: 2, k: 1.07, lamp: .65 },
   { name: 'Épique', color: '#c78bff', w: .7, k: 1.12, lamp: .45 }, { name: 'Légendaire', color: '#ffc83d', w: 0, k: 1, lamp: 1 }, { name: 'Unique', color: '#ff7a7a', w: 0, k: 1, lamp: 1 },
 ];
-const EPIC = new Set([27, 33, 36, 40, 42, 59]), RARE = new Set([8, 11, 14, 18, 22, 32, 34, 37, 39, 41, 45, 47, 51, 56, 57, 60]);
+const EPIC = new Set([27, 33, 36, 40, 42, 59, 74, 76]), RARE = new Set([65, 67, 70, 73, 75, 8, 11, 14, 18, 22, 32, 34, 37, 39, 41, 45, 47, 51, 56, 57, 60]);
 const rarityOf = f => EPIC.has(f) ? 3 : RARE.has(f) ? 2 : f % 3 === 1 ? 1 : 0;
 // Techniques signature : huit façons de jouer, réparties entre les familles
 const ARCH = [{ cost: 4, max: 1, pow: 88 }, { cost: 4, max: 6, pow: 62 }, { cost: 4, min: 2, max: 5, pow: 54, aoe: 1, cd: 2 }, { cost: 3, max: 3, pow: 40, fx: { t: 'burn', v: 9, n: 3 }, cd: 2 }, { cost: 4, max: 4, pow: 50, fx: { t: 'mp', v: -2, n: 2 }, cd: 2 }, { cost: 5, max: 3, pow: 96, cd: 2 }, { cost: 4, max: 4, pow: 48, fx: { t: 'ap', v: -2, n: 1 }, cd: 3 }, { cost: 5, max: 4, pow: 66, aoe: 1, cd: 3 }];
 const MELEE = new Set(['charge', 'slash']);
 export const SPECIES = [];
-FAM.forEach(([names, body, el, st, sig, sty], f) => {
+const FAM2 = [
+  ['Infusin Infusard Infusopotame', 'quad', [1, 0], [116, 50, 58, 34], "Eau qui chante", 'wave'],
+  ['Foliette Folianthe Foliarchive', 'bug', [7, 5], [84, 62, 42, 64], "Page arrachée", 'slash'],
+  ['Cactinet Cactusson Cactempereur', 'quad', [2, 4], [104, 54, 60, 38], "Mille aiguilles", 'rain'],
+  ['Corallin Corallune Corallarque', 'fish', [1, 7], [96, 58, 50, 54], "Chant du récif", 'bell'],
+  ['Escalume Escaluche Escalumière', 'shroom', [5, 2], [110, 50, 60, 28], "Bave lumineuse", 'smoke'],
+  ['Cumulin Cumulama Cumulonimbe', 'quad', [3, 7], [98, 56, 50, 54], "Averse soudaine", 'bolt'],
+  ['Cervolin Cervolame Cervolong', 'drake', [7, 2], [90, 60, 44, 66], "Looping", 'vortex'],
+  ['Ciraud Cirandre Ciralumière', 'quad', [0], [94, 60, 48, 54], "Mèche vive", 'beam'],
+  ['Gruelin Gruelard Gruemaître', 'bird', [8, 4], [102, 58, 56, 40], "Charge levée", 'quake'],
+  ['Encrelin Encrelame Encrépieuvre', 'jelly', [5, 1], [92, 62, 46, 54], "Trait de plume", 'slash'],
+  ['Prismin Prismelle Prismelynx', 'quad', [6, 7], [90, 62, 46, 66], "Spectre pur", 'beam'],
+  ['Cigalou Cigaluth Cigalarade', 'bug', [3, 2], [86, 60, 44, 66], "Accord frappé", 'bell'],
+  ['Cadranin Cadricoq Cadransol', 'bird', [0, 7], [94, 62, 50, 56], "Midi pile", 'nova'],
+  ['Morselin Morseigle Morsigloo', 'shell', [6, 1], [118, 52, 60, 28], "Défenses de banquise", 'charge'],
+  ['Foretin Foretaupe Foretitan', 'quad', [4, 8], [104, 60, 58, 36], "Percée", 'charge'],
+  ['Deltin Deltandre Deltacroc', 'quad', [1, 2], [108, 58, 54, 40], "Crue du delta", 'wave'],
+];
+const ANCIENTS2 = [
+  ['Zéphyrion', 'fish', [7, 3], 'Souffle du grand ciel', 'vortex'], ['Coralys', 'drake', [1, 7], 'Couronne du récif', 'wave'], ['Mycélion', 'stag', [5, 2], 'Forêt sous la forêt', 'vines'], ['Primaflamme', 'quad', [0, 7], 'La toute première', 'nova'],
+  ['Archivor', 'golem', [4, 7], 'Tome dernier', 'quake'], ['Chronolithe', 'shell', [7, 4], 'Une heure de moins', 'stars'],
+];
+const addFam = base => ([names, body, el, st, sig, sty], i) => { const f = base + i;
   add(`s${f}`, sig, el[0], { ...ARCH[MELEE.has(sty) ? (f % 2 ? 0 : 5) : [1, 2, 3, 4, 6, 7][f % 6]], st: sty, sig: 1 });
-  names.split(' ').forEach((name, s) => { const ra = rarityOf(f), k = [1, 1.18, 1.38][s] * RARITY[ra].k; SPECIES.push({ id: SPECIES.length, name, body, elems: s === 0 && el[0] !== 8 ? [el[0]] : el, family: f, stage: s, sig: `s${f}`, base: st.map(v => Math.round(v * k)), next: s < 2 ? { lvl: [18, 42][s], to: SPECIES.length + 1 } : null, rate: [0.9, 0.6, 0.35][s] * RARITY[ra].lamp, rarity: ra, ancient: false }); });
-});
-export const ANCIENT_BASE = FAM.length * 3, UNIQUE_BASE = ANCIENT_BASE + 12;
-ANCIENTS.forEach(([name, body, el, sig, sty], i) => { add(`s${100 + i}`, sig, el[0], { cost: 5, min: 1, max: 5, pow: 92, aoe: 1, cd: 3, st: sty, sig: 1, big: 1 }); SPECIES.push({ id: SPECIES.length, name, body, elems: el, family: 100 + i, stage: 3, sig: `s${100 + i}`, base: [165, 80, 76, 72], next: null, rate: i < 12 ? .22 : .3, rarity: i < 12 ? 4 : 5, ancient: true }); });
+  names.split(' ').forEach((name, s) => { const ra = rarityOf(f), k = [1, 1.18, 1.38][s] * RARITY[ra].k; SPECIES.push({ id: SPECIES.length, name, body, elems: s === 0 && el[0] !== 8 ? [el[0]] : el, family: f, stage: s, sig: `s${f}`, base: st.map(v => Math.round(v * k)), next: s < 2 ? { lvl: [18, 42][s], to: SPECIES.length + 1 } : null, rate: [0.9, 0.6, 0.35][s] * RARITY[ra].lamp, rarity: ra, ancient: false }); }); };
+const addAnc = (base, leg) => ([name, body, el, sig, sty], i) => { add(`s${base + i}`, sig, el[0], { cost: 5, min: 1, max: 5, pow: 92, aoe: 1, cd: 3, st: sty, sig: 1, big: 1 }); SPECIES.push({ id: SPECIES.length, name, body, elems: el, family: base + i, stage: 3, sig: `s${base + i}`, base: [165, 80, 76, 72], next: null, rate: i < leg ? .22 : .3, rarity: i < leg ? 4 : 5, ancient: true }); };
+FAM.forEach(addFam(0)); ANCIENTS.forEach(addAnc(100, 12)); FAM2.forEach(addFam(64)); ANCIENTS2.forEach(addAnc(120, 4)); FAM.push(...FAM2);
+export const ANCIENT_BASE = 192, UNIQUE_BASE = 204;
 
 export const MAX_LEVEL = 200;
 export const xpNeed = l => Math.round(20 + l * l * 2.2);
@@ -133,18 +155,18 @@ export function stats(c) {
   const b = SPECIES[c.sp].base, f = 0.35 + c.lvl * 0.065, up = 1 + (c.up || 0) * 0.03, g = 0.94 + (c.gift ?? 5) * 0.012, s = b.map(v => v * f * up * g);
   return { hp: Math.round(s[0] * 1.15 + 12), atk: Math.round(s[1] + 4), def: Math.round(s[2] + 4), spd: Math.round(s[3] + 4) };
 }
-export const MP = { quad: 4, bird: 5, serp: 4, bug: 4, fish: 4, golem: 3, shroom: 3, shell: 3, jelly: 3, stag: 4, crab: 3, wisp: 4, drake: 4, ray: 5 };
+export const TEAM_MAX = 6, paMax = id => ({ 3: 24, 4: 14, 5: 8, 6: 5 })[SKILLS[id]?.cost] || 20; // utilisations d'une technique avant repos
 export const upCost = up => 2 + up;
-// Niveau de dresseur : +1 PA de réserve tous les 5 niveaux, +0,5 % d'attaque et de PV par niveau
+// Niveau de dresseur : +1 Élan de réserve tous les 5 niveaux, +0,5 % d'attaque et de PV par niveau
 export const TRAINER_MAX = 60, trainerNeed = l => 60 + l * l * 14, reserveMax = l => 6 + Math.floor(l / 5), trainerBonus = l => 1 + (l - 1) * .005;
 
 export const ITEMS = {
   lantern: { name: 'Lanterne', desc: 'Apprivoise un Écho sauvage affaibli.', price: 120, lamp: 1 }, lantern2: { name: 'Lanterne vive', desc: 'Flamme plus forte, lien plus facile.', price: 380, lamp: 1.6 }, lantern3: { name: "Lanterne d'aurore", desc: 'La meilleure flamme connue.', price: 1100, lamp: 2.6 },
   potion: { name: 'Baume', desc: 'Rend 60 PV.', price: 80, heal: 60 }, potion2: { name: 'Grand baume', desc: 'Rend 250 PV.', price: 260, heal: 250 }, potion3: { name: 'Baume royal', desc: 'Rend 900 PV.', price: 700, heal: 900 },
-  spark: { name: 'Éclat de réveil', desc: 'Relève un Écho K.O. à la moitié de ses PV (hors combat).', price: 400, revive: 1 }, essence: { name: 'Essence', desc: 'Sert à renforcer un Écho (+3 % par rang).', price: 300 },
+  spark: { name: 'Éclat de réveil', desc: 'Relève un Écho K.O. à la moitié de ses PV.', price: 400, revive: 1 }, essence: { name: 'Essence', desc: 'Sert à renforcer un Écho (+3 % par rang).', price: 300 },
 };
 
-// 16 zones : 0 à 9 et leur boss, 10 la citadelle, 11 à 15 les zones sauvages ; puis 8 donjons (16 à 23)
+// 20 zones, toutes avec une arène : 0 à 10 l'histoire, 11 à 15 les arènes libres, 16 à 19 le Livre II ; puis 10 donjons (20 à 29)
 const Z = (name, village, biome, el, lv, g, hi, a) => ({ name, village, biome, el, lv, g, hi, a });
 export const REGIONS = [
   Z('Clairval', 'Hameau de Clairval', 'prairie', [2, 3], 2, 'Dr Boom', "Mes expériences finissent toujours par un grand bruit. Reste à voir lequel de nous deux le fera !", 0),
@@ -158,17 +180,20 @@ export const REGIONS = [
   Z('Pics de Givrefer', 'Hautefer', 'ice', [6, 8], 81, 'Vexor', "Peu de gens montent jusqu'ici. Encore moins redescendent fiers.", 9),
   Z('Lande des Orages', 'Veille-Foudre', 'storm', [3, 5], 91, 'Tyrka', "Après moi, il n'y a plus que Zarkane. Je suis ta dernière chance de faire demi-tour.", 10),
   Z('Citadelle des Étoiles', 'Citadelle', 'star', [7, 5], 102, 'Zarkane', "Dix Cercles rallumés, et te voilà. J'ai éteint les étoiles une par une. Tu seras la dernière.", 11),
-  Z('Forêt Engloutie', 'Halte des Nénuphars', 'drowned', [1, 2], 26, '', '', null), Z('Ruines Mécaniques', 'Camp des Rouages', 'mecha', [8, 3], 36, '', '', null), Z('Jardins Suspendus', 'Belvédère', 'orchard', [2, 7], 66, '', '', 7),
-  Z('Désert de Verre', 'Oasis Claire', 'glass', [7, 4], 86, '', '', null), Z('Abysses Lumineux', 'Dernière Lampe', 'abyss', [1, 5], 97, '', '', null),
-  ...[['Crypte des Ronces', 'forest', 1, 20, 13], ["Orgue Noyé", 'drowned', 11, 32, 18], ['Gare Fantôme', 'mecha', 12, 42, 12], ['Gorge du Ver', 'canyon', 4, 55, 16], ['Hangar des Nuages', 'orchard', 13, 74, 14], ['Racines de Lune', 'star', 7, 88, 17], ['Labyrinthe des Reflets', 'glass', 14, 110, 15], ["Puits de l'Éclipse", 'abyss', 15, 140, 19]].map(([name, biome, zone, req, u]) => ({ name, village: name, biome, el: [], lv: req, req, zone, unique: 192 + u, dungeon: true })),
+  Z('Forêt Engloutie', 'Halte des Nénuphars', 'drowned', [1, 2], 26, 'Naëlis', "L'eau a tout pris, ici. Sauf moi. Elle a essayé deux fois.", null), Z('Ruines Mécaniques', 'Camp des Rouages', 'mecha', [8, 3], 36, 'Rouagor', "Mes machines ne dorment pas, ne mangent pas, et détestent perdre. Elles tiennent ça de moi.", null), Z('Jardins Suspendus', 'Belvédère', 'orchard', [2, 7], 66, 'Florane', "Une fleur a l'air fragile. Puis elle fend la pierre.", 7),
+  Z('Désert de Verre', 'Oasis Claire', 'glass', [7, 4], 86, 'Mirajh', "Lequel de nous deux est le reflet ? Frappe, tu verras bien.", null), Z('Abysses Lumineux', 'Dernière Lampe', 'abyss', [1, 5], 97, 'Abyssia', "Tout finit par couler jusqu'à moi. Les bateaux, les secrets, les champions.", null),
+  Z('Archipel des Nuées', 'Port-Zéphyr', 'cloud', [3, 7], 114, 'Zéphira', "Ici, on ne tombe pas : on rate le sol. Voyons si tu sais voler.", 68), Z('Récif Couronné', 'Corailbourg', 'coral', [1, 0], 126, 'Korrax', "Cent marées ont frappé ce récif. Il est toujours là. Fais mieux.", 69), Z('Vallée des Mille Chapeaux', 'Sous-Chapeau', 'fungi', [5, 2], 138, 'Mycéa', "Tout ce qui tombe ici repousse. Même les vaincus. Surtout les vaincus.", 70), Z('Cœur du Premier Feu', 'Veille-Aurore', 'ember', [0, 7], 152, 'Ashkaran', "J'ai allumé la première lampe du monde. Je vais éteindre la dernière. Assieds-toi, tu as fait un long chemin pour rien.", 71),
+  ...[['Crypte des Ronces', 'forest', 1, 20, 205], ["Orgue Noyé", 'drowned', 11, 32, 210], ['Gare Fantôme', 'mecha', 12, 42, 204], ['Gorge du Ver', 'canyon', 4, 55, 208], ['Hangar des Nuages', 'orchard', 13, 74, 206], ['Racines de Lune', 'star', 7, 88, 209], ['Labyrinthe des Reflets', 'glass', 14, 110, 207], ["Puits de l'Éclipse", 'abyss', 15, 140, 211], ['Bibliothèque Engloutie', 'coral', 17, 130, 264], ['Sablier Brisé', 'ember', 18, 155, 265]].map(([name, biome, zone, req, u]) => ({ name, village: name, biome, el: [], lv: req, req, zone, unique: u, dungeon: true })),
 ];
 REGIONS.forEach(r => { if (r.dungeon) r.el = REGIONS[r.zone].el; });
-export const LAST = 10, ZONES = 16;
-const NEED = { 11: 2, 12: 3, 13: 6, 14: 8, 15: 9 };
+export const LAST = 10, ZONES = 20, FREE = [11, 12, 13, 14, 15], BOOK2 = 16, FINAL = 19;
+const NEED = { 11: 2, 12: 3, 13: 6, 14: 8, 15: 9, 16: 10, 17: 16, 18: 17, 19: 18 };
+// Chapitre de l'histoire -> zone, et inversement (les arènes libres n'ont pas de chapitre)
+export const chapZone = c => c <= LAST ? c : c + 5, zoneChap = r => r <= LAST ? r : r >= BOOK2 && r < ZONES ? r - 5 : -1;
 export const gateBoss = r => r === 0 || r >= ZONES ? -1 : r <= LAST ? r - 1 : NEED[r];
 export const canEnter = (seals, r) => { const b = gateBoss(r); return b < 0 || seals.includes(b); };
-export const foeRank = (r, boss) => { const q = REGIONS[r].lv / 10; return Math.floor(boss ? q : q * .7); };
-export const regionLevel = r => [REGIONS[r].lv, REGIONS[r].lv + 5], arenaLevel = r => r === LAST ? 112 : 7 + r * 10;
+export const foeRank = (r, boss) => { const q = REGIONS[r].lv / 10; return Math.min(boss ? 4 : 3, Math.floor(q * .35)); };
+export const regionLevel = r => [REGIONS[r].lv, REGIONS[r].lv + 5], arenaLevel = r => r === LAST ? 112 : r < LAST ? 7 + r * 10 : REGIONS[r].lv + (r === FINAL ? 13 : 8);
 const stageFor = lv => lv >= 42 ? 2 : lv >= 18 ? 1 : 0;
 export function wildPool(r) {
   const lv = regionLevel(r)[1], stage = stageFor(lv), el = REGIONS[r].el, out = [];
@@ -268,14 +293,52 @@ export const STORY = [
     { k: 'duel', n: 1, d: [['Maëlle', "Quelqu'un bloque l'escalier. C'est... c'est lui ? Non. C'est son reflet."]], foe: 'Ombre de Zarkane' },
     { k: 'choice', d: [['Ombre de Zarkane', "Il t'entendra, maintenant. Dis-moi : quand tu seras devant lui, que veux-tu lui dire ?"]], o: [['« Personne ne porte ça seul. »', 3, "L'ombre baisse la tête. Pendant une seconde, elle a le visage d'un enfant.", { flag: 'paix' }], ['« Tu vas répondre de tout. »', -3, "« Bien », souffle l'ombre. « Il attend ça depuis douze ans. »", { flag: 'chatiment' }], ['Ne rien dire', 0, "L'ombre sourit. « Lui non plus ne sait plus quoi dire. »", { lantern3: 5 }]] },
     { k: 'boss', d: [['Maëlle', "Va. Je garderai la porte. Et cette fois, je répondrai à tous les appels."]] } ] },
+  { t: 'Livre II : le pont de nuages', s: [
+    { k: 'talk', d: [['Maëlle', "Je croyais l'histoire finie. J'avais même écrit « fin ». Et ce matin, l'horizon à l'est s'est ouvert, comme une page collée qu'on décolle."], ['Maëlle', "Il y a des îles dans le ciel. Personne ne les a jamais racontées. Ça, ça me fait peur : j'ai lu toutes les histoires."]] },
+    { k: 'find', n: 5, d: [['Maëlle', "Les gens d'ici attachent leurs souvenirs à des rubans. Cinq se sont détachés. Je veux savoir ce qu'ils se rappellent, eux."]] },
+    { k: 'beat', n: 10, d: [['Maëlle', "« Avant la flamme, il y avait une flamme. » Tous les rubans disent la même chose. Le Grand Feu ne serait donc qu'une braise... Attention, le vent tourne, et les Échos avec lui."]] },
+    { k: 'choice', d: [['Passeur des Nuées', "Le pont ne porte plus qu'un seul poids lourd. Mes vivres pour l'hiver, ou ta réserve de lanternes. L'autre reste ici."]], o: [['Laisser passer les vivres', 1, "Tu traverses les mains vides. De l'autre côté, trente enfants te tendent un bol de soupe.", { flag: 'nuees', essence: 10 }], ['Garder tes affaires', -1, "Il hoche la tête, sans colère. « On se serrera. » Tu entends encore craquer le pont.", { lantern3: 8 }]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Un homme en gris nous observe, mais ce n'est pas un Éteigneur : sa cape est brûlée, pas teinte. Va lui parler. Avec les poings s'il le faut."]], foe: 'Éteigneur de Cendre Talo' },
+    { k: 'catch', n: 3, d: [['Éteigneur de Cendre Talo', "Zarkane voulait éteindre pour que personne ne souffre. Mon maître, lui, veut brûler ce qui reste pour tout recommencer. Il s'appelle Ashkaran. Il était là le premier jour."], ['Maëlle', "Le premier jour... de quoi ? Prépare ton équipe. Je crois que je ne veux pas entendre la réponse."]] },
+    { k: 'boss', d: [['Maëlle', "Zéphira tient les vents. Sans elle, pas de descente vers la mer de corail. Elle dit qu'elle n'ouvre qu'à ceux qui n'ont pas peur de tomber."]] } ] },
+  { t: 'Ce que la mer a gardé', s: [
+    { k: 'talk', d: [['Maëlle', "Une ville de corail, encore habitée. Les vieux d'ici chantent en travaillant. Écoute les paroles : ce sont mes contes. Mot pour mot."], ['Maëlle', "Je ne les ai jamais racontés ici. Je ne suis jamais venue ici."]] },
+    { k: 'find', n: 5, d: [['Maëlle', "Il y a des tablettes sous le sable, plus vieilles que la ville. Cinq. Je sais exactement où elles sont. Ne me demande pas comment."]] },
+    { k: 'beat', n: 11, d: [['Maëlle', "« Elle raconte, et le feu se souvient. » C'est une femme, sur la gravure. Elle a mon bâton. ... Occupe-toi des Échos, tu veux ? J'ai besoin d'une minute."]] },
+    { k: 'choice', d: [['Maëlle', "La dernière tablette dit qui je suis. Je l'ai lue. Je peux te le dire, ou la rendre à la mer et rester seulement Maëlle. Qu'est-ce que tu ferais ?"]], o: [["Lui dire de garder son secret", 1, "Elle lance la pierre très loin. « Merci. Je te le dirai quand je saurai comment. » Elle rit, pour la première fois depuis des jours.", { flag: 'secret', potion3: 8 }], ['Lui demander la vérité', 0, "« Je suis un Écho. Le tout premier, né de la première histoire racontée autour du Premier Feu. » Elle regarde ses mains. « Ça explique pour la soupe. Je n'ai jamais faim. »", { flag: 'echo', essence: 12 }]] },
+    { k: 'catch', n: 4, d: [['Maëlle', "Les Échos du récif me suivent partout depuis hier. Ils me reconnaissent. Apprivoise ceux qui veulent, avant que les hommes de cendre ne le fassent."]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Une lame-sœur d'Ashkaran bloque la passe. Elle brûle les bateaux au port, un par un, en comptant à voix haute."]], foe: 'Lame-Sœur Isandre' },
+    { k: 'boss', d: [['Lame-Sœur Isandre', "Il t'attend. Il attend surtout la conteuse. Sans elle, il ne peut pas effacer le monde : il ne sait plus comment l'histoire commence."], ['Maëlle', "Korrax garde la route des profondeurs. On passe. Et personne ne m'effacera, c'est clair ?"]] } ] },
+  { t: 'La forêt sous la forêt', s: [
+    { k: 'talk', d: [['Maëlle', "Tout pousse la tête en bas, ici. Les champignons mangent ce qui est mort et en font de la lumière. C'est le contraire d'Ashkaran."], ['Maëlle', "Lui veut tout brûler pour que ce soit propre. Ici, rien n'est propre, et tout recommence quand même."]] },
+    { k: 'beat', n: 12, d: [['Maëlle', "Des foyers de cendre ont été allumés sous les racines. Les Échos paniquent. Tiens-les loin du village."]] },
+    { k: 'find', n: 6, d: [['Maëlle', "Six spores anciennes peuvent étouffer les foyers sans rien tuer. Elles brillent quand on leur parle. Parle-leur. Si, si."]] },
+    { k: 'choice', d: [['Vieux Morillon', "On a attrapé celui qui a mis le feu. Seize ans, et il tremble. Chez nous, on rend ce qu'on a pris : il devrait rester et replanter. Certains préfèrent le chasser dans la brume."]], o: [['Le faire rester et replanter', 1, "Il prend la bêche sans lever les yeux. Le soir, quelqu'un pose une couverture à côté de lui.", { flag: 'bouture', essence: 12 }], ['Le chasser', -1, "Il part. On entend longtemps ses pas. Le village dort mal, cette nuit-là.", { money: 9000 }]] },
+    { k: 'catch', n: 4, d: [['Maëlle', "Le mycélium relie tout, d'un bout à l'autre de la vallée. Les Échos d'ici savent déjà ton nom. Choisis ceux qui marcheront avec toi jusqu'au bout."]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Le bras droit d'Ashkaran est au centre de la vallée. Il porte un masque de braise. Il dit que tu l'as déjà rencontré."]], foe: "Briseur d'Aube Kaël" },
+    { k: 'boss', d: [["Briseur d'Aube Kaël", "Tu m'as laissé partir, ou tu m'as livré, là-bas, à Clairval. Ça n'a rien changé : il n'y avait plus rien pour moi. Lui, il m'a promis un monde neuf."], ['Maëlle', "Un monde neuf, avec les gens d'avant en moins. ... Viens. Mycéa nous ouvrira la dernière porte."]] } ] },
+  { t: 'La première lampe', s: [
+    { k: 'talk', d: [['Maëlle', "C'est ici que je suis née. Il y avait un feu, douze bêtes, et un homme qui avait peur de la nuit. Il m'a demandé une histoire. J'ai commencé par « il était une fois »."], ['Maëlle', "Cet homme, c'était Ashkaran."]] },
+    { k: 'find', n: 6, d: [['Maëlle', "Il a cassé la première lampe en six morceaux. Si on la répare, il sera obligé de regarder ce qu'il a aimé. Aide-moi."]] },
+    { k: 'beat', n: 14, d: [['Maëlle', "Le ciel devient blanc. Il a commencé à brûler les bords du monde. Repousse ses Échos, je recolle."]] },
+    { k: 'catch', n: 3, d: [['Maëlle', "Encore quelques lumières avec nous. Pas pour la force. Pour qu'il voie combien on est."]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Quelqu'un garde l'escalier. Une ombre que tu connais. Elle ne veut pas se battre, elle veut être sûre de toi."]], foe: 'Ombre de Zarkane' },
+    { k: 'choice', d: [['Ombre de Zarkane', "J'ai voulu sauver les gens de la lumière. Il veut sauver la lumière des gens. On a tort pareil. Quand tu seras en haut, que feras-tu de lui ?"]], o: [['Lui raconter la suite', 1, "« Une histoire, donc. » L'ombre sourit, et s'écarte. « C'est tout ce qu'il a jamais demandé. »", { flag: 'suite', lantern3: 10 }], ["L'arrêter, quoi qu'il en coûte", -1, "« Alors dépêche-toi. Avant d'y prendre goût. » L'ombre se défait dans l'air chaud.", { up: 1 }]] },
+    { k: 'boss', d: [['Maëlle', "Voilà la lampe. Elle fuit un peu. Comme moi."], ['Maëlle', "Quoi qu'il arrive là-haut, j'ai adoré cette histoire. C'est la première que je n'ai pas racontée toute seule."]] } ] },
 ];
 export const ENDINGS = {
   aube: ["L'aube partagée", "La machine s'arrête. Zarkane tombe à genoux, et tu t'assieds à côté de lui. « J'ai demandé de l'aide trois fois », dit-il. « La quatrième, c'était la bonne. » Douze Anciens se posent autour du Grand Feu et reprennent leur part. Plus personne ne le portera seul. À Pontebrume, dans un couloir, une lampe est toujours allumée."],
   crepuscule: ["Le long crépuscule", "La machine s'arrête, et le Grand Feu respire à nouveau. Zarkane part sans un mot, sa capuche sur la tête. On dit qu'il marche encore, de village en village, et qu'il rallume les lampes éteintes, toujours la nuit, pour que personne ne le remercie."],
   braise: ["Le prix de la braise", "La machine explose, et la citadelle avec elle. Zarkane ne s'enfuit pas. Le Grand Feu brûle plus haut que jamais et le peuple t'acclame. On te nomme gardien. Le soir, seul là-haut, tu sens son poids pour la première fois. Tu commences une lettre : « À l'aide. »"],
 };
+// Fins du Livre II
+export const ENDINGS2 = {
+  aube: ["Il était encore une fois", "Ashkaran pose sa couronne. Maëlle s'assied près de lui, allume la petite lampe recollée, et raconte : toi, le berger, le phare, les douze malades, la couverture dans la vallée. Il écoute jusqu'au matin. « Et après ? », demande-t-il enfin, d'une voix d'enfant. Maëlle te regarde. « Après, ça dépend d'eux. » Le Premier Feu se remet à danser."],
+  crepuscule: ["La conteuse et le veilleur", "Ashkaran s'éteint doucement, comme une bougie au bout d'une longue soirée. Maëlle garde la lampe. Elle la posera chaque nuit dans un village différent, et il y aura toujours quelqu'un pour s'asseoir autour. Parfois, au fond, un homme en capuche écoute aussi."],
+  braise: ["Le dernier mot", "Ashkaran tombe, et le Premier Feu cherche un nouveau maître. Il te choisit. Maëlle pose la main sur ton épaule, et sa main est un peu transparente. « Ne me laisse pas devenir une histoire qu'on a oubliée. » Tu promets. Il faudra tenir cette promesse très, très longtemps."],
+};
 export const endingOf = axis => axis >= 6 ? 'aube' : axis <= -3 ? 'braise' : 'crepuscule';
-export const CHAPTER_END = ["Dr Boom éclate de rire, couvert de suie. La brume se déchire à l'est.", "Pixar retire sa capuche. « Zarkane gardait le Grand Feu. C'était le meilleur d'entre nous. »", "Waiizy regarde la mer. « J'ai vu le village brûler depuis cette plage. J'avais un bateau. Je n'ai pas bougé. »", "Bylkus pose son gant. « Trois. » Il sourit. « Tu es le premier à l'entendre. »", "Bramss passe la main sur une fissure de son arène. « Solide. Toi aussi. »", "Baji dénoue son masque. « Dis-lui que je suis désolé. Dis-lui que je suis encore là. »", "Mkouz te montre sa cicatrice. « J'ai tiré son fils du feu. Trop tard. Il ne me l'a jamais reproché. »", "Mbouz s'endort debout avant la fin de sa phrase. On le couvre.", "Vexor te tend la lanterne. Elle est tiède, comme une main.", "Tyrka ouvre la porte. « Il est tout en haut. Prends ton temps. Lui n'en a plus. »"];
+export const CHAPTER_END = ["Dr Boom éclate de rire, couvert de suie. La brume se déchire à l'est.", "Pixar retire sa capuche. « Zarkane gardait le Grand Feu. C'était le meilleur d'entre nous. »", "Waiizy regarde la mer. « J'ai vu le village brûler depuis cette plage. J'avais un bateau. Je n'ai pas bougé. »", "Bylkus pose son gant. « Trois. » Il sourit. « Tu es le premier à l'entendre. »", "Bramss passe la main sur une fissure de son arène. « Solide. Toi aussi. »", "Baji dénoue son masque. « Dis-lui que je suis désolé. Dis-lui que je suis encore là. »", "Mkouz te montre sa cicatrice. « J'ai tiré son fils du feu. Trop tard. Il ne me l'a jamais reproché. »", "Mbouz s'endort debout avant la fin de sa phrase. On le couvre.", "Vexor te tend la lanterne. Elle est tiède, comme une main.", "Tyrka ouvre la porte. « Il est tout en haut. Prends ton temps. Lui n'en a plus. »", "Zarkane regarde ses mains. « Elles sont chaudes. J'avais oublié. » Loin à l'est, l'horizon se fend.", "Zéphira éclate de rire, décoiffée. « Tu es tombé trois fois et tu t'es relevé quatre. Les vents sont à toi. »", "Korrax plante son trident dans le sable. « Le récif tiendra sans moi, un moment. Va. »", "Mycéa te glisse une spore dans la poche. « Pour planter. Après. Il y a toujours un après. »"];
 
 // ---------- quêtes annexes : [habitant, titre, type, nombre, demande, merci] ----------
 const SIDE = [
@@ -295,16 +358,20 @@ const SIDE = [
   [['Jardinière Fleur', 'Racines en l\'air', 'find', 5, "Les jardins flottent, les graines aussi. Attrapes-en cinq avant le vent.", "Dans dix ans, ici, il y aura de l'ombre. Reviens voir."], ['Peintre Hugo', 'Le rose exact', 'find', 4, "J'ai peint ce cerisier trois cents fois. Il me manque quatre pigments.", "C'est ça. C'est exactement ça. ... Je recommence demain."], ['Nuagier Paul', 'Troupeau céleste', 'catch', 4, "Je garde les nuages. Ils sont gentils, mais il me faudrait des chiens. Ou ce que tu as.", "Ils ont rassemblé un orage. Un tout petit. Je l'ai gardé."], ['Dame Églantine', 'Thé dérangé', 'beat', 11, "On ne peut plus prendre le thé sans qu'un Écho plonge dans la théière.", "Silence. Porcelaine. Biscuit. La civilisation."]],
   [['Souffleur Karim', 'Sable chantant', 'find', 6, "Le verre garde les sons. Il me faut six éclats qui chantent juste.", "Écoute : c'est la voix de ma mère. Elle me dit de me couvrir."], ['Nomade Safia', 'Étoiles de route', 'beat', 13, "Ma caravane suit les étoiles. Des Échos suivent ma caravane.", "Nous partons ce soir. Il y a une place, si un jour tu es fatigué."], ['Opticien Rémi', 'Voir double', 'catch', 4, "Je crois voir des Échos à deux têtes. C'est eux, ou mes lunettes ?", "Une seule tête chacun. C'était les lunettes."], ['Chamelier Idir', "L'oasis disparue", 'find', 5, "L'oasis bouge. Cinq bornes la retenaient. Retrouve-les.", "Elle est revenue. Elle fait semblant de rien."]],
   [['Lampiste Oona', 'Dernière lampe', 'beat', 15, "Si ma lampe s'éteint, plus personne ne remonte. Tiens le noir à distance.", "Elle brûle. Alors on existe encore."], ['Cartographe Vern', 'Le fond du fond', 'find', 6, "Six balises et ma carte sera finie. J'y travaille depuis trente ans.", "Fini. ... Et maintenant, je fais quoi ?"], ['Voix sans visage', 'Ce qui brille en bas', 'catch', 5, "N'aie pas peur. Montre-moi la surface, à travers leurs yeux.", "Alors c'est ça, le vent. Merci."], ['Scaphandrier Elio', 'Remonter', 'find', 5, "J'ai cinq bouteilles d'air perdues, et un ami qui attend en bas.", "On remonte. Tous les deux. À la surface, c'est moi qui paie."]],
+  [['Cerf-voliste Ambre', 'Fil à la patte', 'find', 5, "Cinq cerfs-volants ont cassé leur fil. Ils boudent dans les arbres. Parle-leur gentiment.", "Ils sont revenus tout seuls derrière toi. Tu dois sentir bon le vent."], ['Gardien des vents Orso', 'Courant contraire', 'beat', 14, "Les Échos soufflent tous en même temps. On ne peut plus étendre une chemise.", "Une brise. Une vraie petite brise. Je vais pleurer."], ['Postière Alizée', 'Colis volants', 'find', 6, "Je livre par nuage. Les nuages lâchent tout. Six colis, si tu lèves la tête. Enfin, si tu la baisses.", "Celui-ci était pour toi, en fait. C'est une écharpe."], ['Petit Célestin', 'Toucher le ciel', 'catch', 4, "Papa dit que le ciel, c'est juste de l'air. Trouve-moi quatre preuves que non !", "Je leur ai donné des noms. Papa a donné sa chaise."]],
+  [['Cantatrice Marina', 'Les voix du récif', 'catch', 4, "Il me manque quatre choristes. Aquatiques de préférence, justes si possible.", "Ils chantent faux, mais en mesure. C'est déjà un style."], ['Maçon Récif', 'Une ville qui pousse', 'find', 6, "Ici, on ne bâtit pas, on bouture. Six branches vivantes et j'ai une école.", "Classe unique, vue sur mer. Les poissons distraient les élèves."], ['Gardienne Thalie', 'Marée haute', 'beat', 15, "La marée amène les Échos, et elle ne les remporte pas. Un coup de main ?", "Merci. J'ai compté les vagues toute la nuit. Il y en a beaucoup."], ['Vieux Plongeur Timon', 'La perle ordinaire', 'find', 5, "J'ai offert une perle à ma femme il y a cinquante ans. Elle en a perdu cinq depuis. Ne lui dis pas que je sais.", "Elle a fait semblant d'être surprise. Moi aussi. On est bien assortis."]],
+  [['Mycologue Agathe', 'Comestible ou presque', 'find', 6, "Six spécimens inconnus. Je les goûte, tu notes. S'il te plaît, note vite.", "Le quatrième voit l'avenir. Il paraît que tu vas marcher encore longtemps."], ['Conteur Spore', "L'histoire qui repousse", 'catch', 5, "Je commence une histoire, la vallée la finit. Amène-moi des oreilles neuves.", "Ils ont applaudi avec les antennes. Meilleur public de ma vie."], ['Jardinier Humus', 'Ce qui mange le bois mort', 'beat', 15, "Ils dévorent les vivants aussi, maintenant. Explique-leur la différence.", "Ils ont compris. L'un d'eux s'est excusé auprès d'un tronc."], ['Petite Girolle', 'Cache-cache sans fin', 'find', 7, "J'ai trop bien caché mes sept billes. Je suis très forte. C'est un problème.", "Sept ! Je vais les recacher. Ailleurs. Mieux."]],
+  [['Veilleuse Aube', 'Garder la nuit', 'beat', 18, "Il n'y a plus de nuit, ici. Les gens n'arrivent plus à dormir. Calme les plus brillants.", "J'ai vu une étoile. Une seule. J'ai réveillé tout le monde pour la montrer."], ['Forgeron Brasier', "L'enclume du début", 'find', 6, "Mon enclume a servi à faire le premier clou du monde. Il me manque six éclats pour la réparer.", "Le deuxième clou du monde. Tiens, il est pour toi."], ['Ancienne Éteigneuse', 'Rallumer', 'find', 7, "J'en ai éteint mille. Je voudrais en rallumer sept avant de me reposer.", "Sept petites lampes. De loin, on dirait que quelqu'un rentre à la maison."], ['Enfant du Matin', 'Un nom pour chacun', 'catch', 5, "Les Échos d'ici n'ont pas encore de nom. Ils sont trop neufs. On leur en donne un ?", "Celui-là s'appelle Encore. Celui-là s'appelle Peut-être. Et lui, c'est Gérard."]],
 ];
 export const QUESTS = [];
 SIDE.forEach((l, r) => {
-  const t = r < 2 ? 'lantern' : [3, 4, 5, 6, 11, 12].includes(r) || r === 2 ? 'lantern2' : 'lantern3', po = t === 'lantern' ? 'potion' : t === 'lantern2' ? 'potion2' : 'potion3', lv = REGIONS[r].lv;
+  const t = r < 2 ? 'lantern' : [2, 3, 4, 5, 6, 11, 12].includes(r) ? 'lantern2' : 'lantern3', po = t === 'lantern' ? 'potion' : t === 'lantern2' ? 'potion2' : 'potion3', lv = REGIONS[r].lv;
   l.forEach(([who, title, kind, n, text, thanks], i) => QUESTS.push({ id: `${r}s${i}`, r, i, who, kind, n, title, text, thanks, reward: { money: 120 + lv * 26 + n * 12, ...[{ [t]: 4 }, { [po]: 4 }, { essence: 3 + Math.floor(lv / 20) }, { [t]: 3, essence: 3 + Math.floor(lv / 15) }][i] } }));
-  if (REGIONS[r].a !== null) QUESTS.push({ id: `${r}c`, r, i: 4, who: 'Ermite Théobald', kind: 'ancient', n: 3, title: `L'Ancien de ${REGIONS[r].name}`, text: `Un Ancien dort ici : ${SPECIES[ANCIENT_BASE + REGIONS[r].a].name}. Trouve trois fragments lumineux${r <= LAST ? ', bats le boss de la zone' : ''}, puis présente-toi à l'autel.`, thanks: "Il t'a regardé dans les yeux. Il ne fait jamais ça.", reward: { lantern3: 2, essence: 8 } });
+  if (REGIONS[r].a !== null) QUESTS.push({ id: `${r}c`, r, i: 4, who: 'Ermite Théobald', kind: 'ancient', n: 3, title: `L'Ancien de ${REGIONS[r].name}`, text: `Un Ancien dort ici : ${SPECIES[ANCIENT_BASE + REGIONS[r].a].name}. Trouve trois fragments lumineux, bats le boss de la zone, puis présente-toi à l'autel.`, thanks: "Il t'a regardé dans les yeux. Il ne fait jamais ça.", reward: { lantern3: 2, essence: 8 } });
 });
 // ---------- rencontres ----------
 export const ROAMERS = ['Éteigneur en maraude', 'Bandit des sentiers', 'Duelliste errante', 'Dresseur jaloux', 'Brigande masquée', 'Ancien champion'];
-export const ROAM_SAY = ["Halte ! Cette route a un péage. Il se paie en coups.", "Jolis Échos. Ils seraient mieux chez moi.", "Enfin quelqu'un à ma taille ! En garde !", "Tu me marches sur l'ombre. On règle ça maintenant.", "Zarkane offre une prime pour toi. Rien de personnel.", "Un petit combat ? Je ne demande pas, en fait."];
+export const ROAM_SAY = ["Halte ! Cette route a un péage. Il se paie en coups.", "Jolis Échos. Ils seraient mieux chez moi.", "Enfin quelqu'un à ma taille ! En garde !", "Tu me marches sur l'ombre. On règle ça maintenant.", "On offre une prime pour toi. Rien de personnel.", "Un petit combat ? Je ne demande pas, en fait."];
 export const GIFT_SAY = [['Voyageuse au sac trop plein', "J'ai trop marché et trop ramassé. Tiens, prends ça, mon dos te remercie."], ['Vieux monsieur pressé', "Je n'en aurai plus besoin là où je vais. Chez ma sœur. Elle a déjà tout."], ['Petite marchande', "C'est gratuit aujourd'hui ! Demain aussi, mais ne le dis pas."], ['Pèlerin silencieux', "Il te tend un paquet, s'incline, et repart sans un mot."]];
 export const PACTS = [
   { who: 'Mage aux sept bagues', d: "Je vois ton équipe. Ordinaire. Je peux brasser ses étoiles. Un de tes Échos deviendra peut-être un géant... ou un souvenir. Tu joues ?", o: [['Accepter le pacte', 'gamble', -1], ["Refuser poliment", 'none', 1]] },
@@ -316,3 +383,24 @@ export const EVENTS = [
   { id: 'xp', name: "Nuit d'étincelles", text: 'Expérience x2 pour tout le monde !', mus: 1 }, { id: 'rare', name: 'Migration rare', text: 'Les Échos rares et épiques sont trois fois plus fréquents !', mus: 1 }, { id: 'money', name: "Pluie d'éclats", text: 'Les combats rapportent deux fois plus d\'éclats !', mus: 1 }, { id: 'lamp', name: 'Lune des liens', text: 'Apprivoiser est bien plus facile !', mus: 1 },
 ];
 export const STATUES = [{ id: 'atk', name: 'Statue du Loup', text: '+20 % de dégâts pendant 15 minutes' }, { id: 'def', name: 'Statue du Bélier', text: '-20 % de dégâts reçus pendant 15 minutes' }, { id: 'luck', name: 'Statue de la Chouette', text: '+35 % de chances d\'apprivoiser et +50 % d\'expérience pendant 15 minutes' }];
+
+// ---------- succès : [id, nom, description, mesure(joueur), objectif, récompense] ----------
+const dexN = p => Object.values(p.dex).filter(v => v === 2).length, doneN = p => Object.values(p.q).filter(q => q.s === 'done').length, st_ = (p, k) => p.stat?.[k] || 0, R_ = (money, o) => ({ money, ...o });
+export const FEATS = [
+  ...[[5, 'Premières lueurs', R_(300)], [25, 'Ami des lanternes', R_(1500, { lantern2: 5 })], [60, 'Carnet bien rempli', R_(4000, { lantern3: 3 })], [120, 'Grand naturaliste', R_(12000, { lantern3: 8 })], [200, 'Mémoire vivante', R_(30000, { essence: 40 })], [SPECIES.length, 'Plus un seul blanc', R_(99999, { essence: 99 })]].map(([n, t, r], i) => ({ id: 'dex' + i, t, d: `Apprivoiser ${n} espèces différentes`, f: dexN, n, r })),
+  ...[[10, 'Échauffement', R_(300)], [50, 'Habitué des herbes hautes', R_(1500, { potion2: 5 })], [200, 'Infatigable', R_(8000, { essence: 15 })], [500, 'Légende des sentiers', R_(25000, { essence: 40 })]].map(([n, t, r], i) => ({ id: 'win' + i, t, d: `Gagner ${n} combats`, f: p => st_(p, 'win'), n, r })),
+  ...[[1, 'Un premier sceau', R_(500)], [5, 'La brume recule', R_(3000, { lantern2: 5 })], [11, 'Gardien du Grand Feu', R_(15000, { lantern3: 5 })], [16, 'Maître des arènes libres', R_(25000, { essence: 30 })], [20, 'Les vingt sceaux', R_(60000, { essence: 60 })]].map(([n, t, r], i) => ({ id: 'seal' + i, t, d: `Obtenir ${n} sceau${n > 1 ? 'x' : ''} d'arène`, f: p => p.seals.length, n, r })),
+  ...[[5, 'Coup de main', R_(800)], [25, 'On parle de toi', R_(5000, { potion3: 3 })], [60, 'Toujours là pour aider', R_(20000, { essence: 25 })], [QUESTS.length, 'Plus personne à aider', R_(60000, { essence: 60 })]].map(([n, t, r], i) => ({ id: 'quest' + i, t, d: `Terminer ${n} quêtes annexes`, f: doneN, n, r })),
+  ...[[1, "L'appel du portail", R_(2000, { lantern3: 2 })], [5, 'Chasseur de merveilles', R_(15000, { essence: 20 })], [10, 'Collection impossible', R_(50000, { essence: 50 })]].map(([n, t, r], i) => ({ id: 'uniq' + i, t, d: `Apprivoiser ${n} Écho${n > 1 ? 's' : ''} unique${n > 1 ? 's' : ''}`, f: p => p.uniq.length, n, r })),
+  ...[[1, "Face à l'Ancien", R_(3000, { lantern3: 2 })], [8, "Le cercle s'agrandit", R_(20000, { essence: 25 })], [16, 'Seize autour de la flamme', R_(60000, { essence: 60 })]].map(([n, t, r], i) => ({ id: 'anc' + i, t, d: `Rallier ${n} Ancien${n > 1 ? 's' : ''}`, f: p => p.ancients.length, n, r })),
+  ...[[5, 'Premières marches', R_(4000, { essence: 8 })], [15, 'Le vertige', R_(20000, { essence: 25 })], [30, 'Au-dessus des nuages', R_(80000, { essence: 80 })]].map(([n, t, r], i) => ({ id: 'tour' + i, t, d: `Atteindre l'étage ${n} de la Tour des Échos`, f: p => p.tower || 0, n, r })),
+  ...[[50, 'Un vrai compagnon', R_(2000)], [100, 'Inséparables', R_(10000, { essence: 15 })], [200, 'Sommet du monde', R_(60000, { essence: 60 })]].map(([n, t, r], i) => ({ id: 'lvl' + i, t, d: `Avoir un Écho de niveau ${n}`, f: p => Math.max(0, ...p.box.map(c => c.lvl)), n, r })),
+  ...[[3, 'La main dans les hautes herbes', R_(800)], [20, 'Chercheur de coffres', R_(12000, { lantern3: 4 })], [30, 'Plus un coin inexploré', R_(30000, { essence: 30 })]].map(([n, t, r], i) => ({ id: 'box' + i, t, d: `Ouvrir ${n} coffres`, f: p => p.chests.length, n, r })),
+  ...[[1, 'Invité du seigneur', R_(3000, { lantern2: 3 })], [4, 'Quatre couronnes', R_(18000, { essence: 20 })], [8, "Maître de l'archipel", R_(70000, { essence: 60, lantern3: 10 })]].map(([n, t, r], i) => ({ id: 'chateau' + i, t, d: `Vaincre ${n} seigneur${n > 1 ? 's' : ''} de château`, f: p => p.dun.filter(x => x.endsWith('-lord')).length, n, r })),
+  { id: 'craft', t: 'Mains habiles', d: "Fabriquer 20 objets à l'atelier", f: p => st_(p, 'craft'), n: 20, r: R_(5000, { essence: 10 }) },
+  { id: 'walk', t: 'Semelles usées', d: 'Parcourir 20 000 cases', f: p => st_(p, 'step'), n: 20000, r: R_(10000, { potion3: 5 }) }, { id: 'end1', t: 'Fin du Livre I', d: 'Vaincre Zarkane', f: p => +!!p.ending, n: 1, r: R_(5000) }, { id: 'end2', t: 'Fin du Livre II', d: 'Vaincre Ashkaran', f: p => +!!p.ending2, n: 1, r: R_(30000, { essence: 30 }) },
+];
+// Atelier : ce qu'on donne, ce qu'on reçoit
+export const CRAFT = [{ in: { lantern: 3 }, out: { lantern2: 1 } }, { in: { lantern2: 3 }, out: { lantern3: 1 } }, { in: { potion: 3 }, out: { potion2: 1 } }, { in: { potion2: 3 }, out: { potion3: 1 } }, { in: { essence: 2, potion: 1 }, out: { spark: 1 } }, { in: { spark: 2, lantern2: 1 }, out: { essence: 5 } }, { in: { essence: 6 }, buff: 'atk', name: 'Affûtage', desc: '+20 % de dégâts pendant 15 minutes' }, { in: { essence: 6 }, buff: 'def', name: 'Cuirasse', desc: '-20 % de dégâts reçus pendant 15 minutes' }];
+// Tour des Échos : chaque étage est plus dur, jusqu'au niveau 200
+export const towerLevel = n => Math.min(200, 60 + n * 5), TOWER_MAX = 60;

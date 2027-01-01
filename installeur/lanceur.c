@@ -55,7 +55,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p0, PWSTR cmd, int show) {
   WSADATA ws; WSAStartup(MAKEWORD(2, 2), &ws); GetModuleFileNameW(NULL, inst, N); *wcsrchr(inst, '\\') = 0; PWSTR la; if (SHGetKnownFolderPath(&FOLDERID_LocalAppData, 0, NULL, &la) != S_OK) return 1; _snwprintf(data, N, L"%s\\Lumivarn", la); CreateDirectoryW(data, NULL);
   CreateMutexW(NULL, FALSE, L"Lumivarn-jeu"); if (GetLastError() == ERROR_ALREADY_EXISTS) { if (ecoute()) CloseHandle(fenetre()); return 0; }
   if (ecoute()) { msg(L"Un autre programme occupe déjà la porte 7777 de ton PC, ou une ancienne version de Lumivarn est encore ouverte. Ferme-la, puis relance le jeu."); return 1; }
-  WCHAR s[N]; _snwprintf(s, N, L"%s\\sauvegarde", data); SetEnvironmentVariableW(L"LUMI_DATA", s); SetEnvironmentVariableW(L"LUMI_INST", inst); _snwprintf(s, N, L"%s\\moteur\\cloudflared.exe", inst); SetEnvironmentVariableW(L"LUMI_TUNNEL", s); SetEnvironmentVariableW(L"LUMI_PARENT", L"1"); SetEnvironmentVariableW(L"NODE_OPTIONS", NULL);
+  WCHAR s[N]; _snwprintf(s, N, L"%s\\sauvegarde", data); SetEnvironmentVariableW(L"LUMI_DATA", s); SetEnvironmentVariableW(L"LUMI_INST", inst); SetEnvironmentVariableW(L"LUMI_PARENT", L"1"); SetEnvironmentVariableW(L"NODE_OPTIONS", NULL);
   job = CreateJobObjectW(NULL, NULL); JOBOBJECT_EXTENDED_LIMIT_INFORMATION jl = {0}; jl.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE; SetInformationJobObject(job, JobObjectExtendedLimitInformation, &jl, sizeof jl);
   HANDLE win = NULL, tuyau = NULL; HWND hw = NULL; int ouverte = 0;
   for (int essai = 0; essai < 20; essai++) {

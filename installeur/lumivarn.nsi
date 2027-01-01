@@ -50,7 +50,7 @@ Section
   File "lumivarn.ico"
   SetOutPath "$INSTDIR\moteur"
   File "${BUILD}\node.exe"
-  File "${BUILD}\cloudflared.exe"
+  Delete "$INSTDIR\moteur\cloudflared.exe"
   RMDir /r "$INSTDIR\jeu\${VERSION}"
   SetOutPath "$INSTDIR\jeu\${VERSION}"
   File /r "${BUILD}\jeu\*.*"

@@ -1,14 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google" content="notranslate"><link rel="icon" type="image/png" sizes="256x256" href="/assets/icone.png"><title>Lumivarn</title><link rel="stylesheet" href="/client/style.css"></head>
 <body>
-<canvas id="cv"></canvas>
+<canvas id="cv"></canvas><canvas id="gl"></canvas><canvas id="ov"></canvas>
 <div id="hud" hidden>
-  <div id="me"></div><div id="track"></div><div id="party"></div><div id="event" hidden></div><canvas id="mini" width="168" height="168" title="Ouvrir la carte"></canvas>
-  <div id="chat"><div id="log"></div><form id="say"><button type="button" id="chan" title="Changer de salon">Tous</button><input id="msg" maxlength="200" placeholder="Entrée pour écrire" autocomplete="off"></form></div>
-  <nav id="bar"></nav>
+  <div id="me"></div><div id="track"></div><div id="event" hidden></div><div id="minib"><canvas id="mini" title="Ouvrir la carte"></canvas><button id="mplus" title="Rapprocher" aria-label="Rapprocher la mini-carte">+</button><button id="mmoins" title="Éloigner" aria-label="Éloigner la mini-carte">−</button></div><nav id="bar"></nav>
 </div>
-<div id="fight" hidden><div id="order"></div><div id="ftitle"></div><div id="hint"></div><div id="acts"></div></div>
-<div id="toasts" aria-live="polite"></div><div id="dialog" hidden></div><div id="modal" hidden></div><div id="scene" hidden></div>
-<div id="title"><div class="logo">LUMIVARN</div><p class="sub">Les Échos de l'archipel</p><div id="login"></div><p id="ver"></p></div>
+<div id="fight" hidden></div>
+<div id="title"><div class="tt"><div class="logo">LUMIVARN</div><p class="sub">Les Échos de l'archipel</p><div id="login"></div><p id="ver"></p></div></div>
+<div id="dialog" hidden></div><div id="modal" hidden></div><div id="scene" hidden></div><div id="toasts" aria-live="polite"></div>
 <script type="module" src="/client/game.js"></script>
 </body></html>

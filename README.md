@@ -1,6 +1,6 @@
 # Lumivarn : les Échos de l'archipel
 
-Jeu PC original de créatures à collectionner, en 2D vue de dessus : 212 Échos, 9 types, 11 arènes, 8 donjons, une histoire à choix, des combats tactiques sur grille, seul ou entre amis.
+Jeu PC original de créatures à collectionner, en 2D vue de dessus : 266 Échos, 9 types, 20 zones avec arène, 10 donjons, une histoire à choix, des combats classiques au tour par tour, des villages et des châteaux où l'on entre. Jeu solo, sans compte ni connexion.
 
 ## Installer
 
@@ -8,19 +8,13 @@ Télécharge **Lumivarn-Installation.exe** dans la [dernière version](https://g
 
 Les mises à jour arrivent ensuite toutes seules : le jeu les télécharge en arrière-plan et les installe au lancement suivant. Les sauvegardes restent dans `AppData\Local\Lumivarn`.
 
-## Jouer entre amis
+## Sauvegardes
 
-Dans le jeu : Amis (touche F), puis « Créer un lien d'invitation Internet ». Aucun port à ouvrir. Les amis jouent dans leur navigateur, sans rien installer. Le lien passe par un tunnel gratuit de Cloudflare et s'arrête avec la partie.
+Le menu de lancement permet de continuer, de charger, de copier, d'effacer, d'exporter ou d'importer une partie. Le fichier exporté (`.lumivarn`) s'importe sur un autre PC. Il servira aussi à continuer sur Android (version en développement).
 
-## Un monde ouvert jour et nuit
+## Graphismes
 
-Sur un petit serveur loué (Debian ou Ubuntu, 1 Go de mémoire suffit), en root :
-
-```
-curl -fsSL https://raw.githubusercontent.com/Bramss5994/lumivarn/main/serveur/installer.sh | bash
-```
-
-La commande affiche le lien permanent à partager. Le monde se met à jour tout seul quand personne ne joue.
+Quatre réglages : Rapide, Équilibrée, Belle et Ultra. Ultra est prévu pour une carte graphique de 4 Go. L'agrandissement AMD FSR 1 est intégré et marche sur toutes les cartes (voir `LICENCES.md`). Chaque effet se règle aussi un par un dans Options.
 
 ## Publier une mise à jour
 
@@ -32,4 +26,4 @@ Un changement dans `installeur/` (lanceur, moteur) demande une réinstallation.
 
 ## Dossiers
 
-`client/` écran de jeu, `shared/` règles et monde, `server.js` partie hébergée, `atelier/` outils qui fabriquent les images, `installeur/` lanceur en C et installateur, `tests/` essais automatiques.
+`client/` écran de jeu, `shared/` règles et monde, `server.js` moteur du jeu, `parties.js` sauvegardes, `atelier/` outils qui fabriquent les images, `installeur/` lanceur en C et installateur, `tests/` essais automatiques.

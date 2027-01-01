@@ -1,6 +1,6 @@
 # Recalcule seulement les planches de marche des personnages.
 import sys; from export import *
-P_ = [(n, L) for n, L in people.BOSS.items()] + [(f'style{i}', people.PAL(i)) for i in range(4)]; slug = {n: f'boss{i}' if i < 11 else ['grey', 'maelle', 'shop', 'nurse'][i - 11] if i < 15 else n for i, (n, _) in enumerate(P_)}
+P_ = [(n, L) for n, L in people.BOSS.items()] + [(f'style{i}', people.PAL(i)) for i in range(4)]; slug = {n: f'boss{i}' if i < 20 else ['grey', 'maelle', 'shop', 'nurse'][i - 20] if i < 24 else n for i, (n, _) in enumerate(P_)}
 if __name__ == '__main__':
     with get_context('fork').Pool(4) as P: R = P.map(row, [(slug[n], L, y, k) for n, L in P_ for k, y in enumerate((90, 0, -90))], 1)
     for nm in slug.values():

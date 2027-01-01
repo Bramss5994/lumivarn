@@ -4,7 +4,8 @@ BIO = { # sol, herbe haute, feuillage, eau, chemin, fleur, tronc
  'prairie': ('#86cc5c', '#3f9c48', '#4fae46', '#3a9ee6', '#e6c98e', '#ff7f9a', '#86593a'), 'forest': ('#5fa653', '#2c7549', '#2f8452', '#3a88bd', '#b99a68', '#c9a0ff', '#6a4630'), 'beach': ('#f4e2a8', '#a2c45a', '#58b362', '#34bcdc', '#fff2cc', '#ff8f6a', '#a87850'), 'gold': ('#e8c45c', '#c08a30', '#e09a3a', '#4aa6cc', '#f5e4b0', '#e0553a', '#7a4f36'),
  'canyon': ('#e39d60', '#b0783e', '#6fa04e', '#3fa8b0', '#f4cc98', '#ffd75a', '#8a5a3a'), 'swamp': ('#74926a', '#486a52', '#4f7a60', '#5b789a', '#a89c76', '#b98fe8', '#4f4a44'), 'ash': ('#7c6e82', '#a0524a', '#a04a3a', '#ff7a30', '#ab9ca4', '#ffb84a', '#40333f'), 'snow': ('#ecf4fc', '#a4cfe4', '#4f93a8', '#66b6e8', '#cdd6ec', '#7fa0ff', '#6a5248'),
  'ice': ('#d2e8f7', '#8fbce4', '#6a9ad8', '#4a96e0', '#aebbd8', '#f0f8ff', '#5a5a7a'), 'storm': ('#827eb2', '#5a5596', '#6a5ac0', '#4a78c8', '#b8adc2', '#ffe05a', '#3e3656'), 'star': ('#5c559e', '#8a68cc', '#a868d8', '#3f66d8', '#b2a4e6', '#ffe28a', '#4a3a72'), 'drowned': ('#4f9a8a', '#2f6a78', '#3aa890', '#2f7ab0', '#a8c0a0', '#ff9ac8', '#4a5a5a'),
- 'mecha': ('#a89a8a', '#7a8a6a', '#8a9a5a', '#4a8a9a', '#8c98a8', '#5af0ff', '#6a5a4a'), 'orchard': ('#9ad890', '#3fa583', '#ff9ac8', '#45a8f0', '#f3dca8', '#ff8fc0', '#7a5a5a'), 'glass': ('#f0d0b8', '#d89a8a', '#8fd8d0', '#6ad0e0', '#fbeee0', '#c88aff', '#8a6a70'), 'abyss': ('#2f4a7a', '#3a7aa0', '#4ad0c0', '#1f3a8a', '#6a80b0', '#ff8af0', '#3a3a6a')}
+ 'mecha': ('#a89a8a', '#7a8a6a', '#8a9a5a', '#4a8a9a', '#8c98a8', '#5af0ff', '#6a5a4a'), 'orchard': ('#9ad890', '#3fa583', '#ff9ac8', '#45a8f0', '#f3dca8', '#ff8fc0', '#7a5a5a'), 'glass': ('#f0d0b8', '#d89a8a', '#8fd8d0', '#6ad0e0', '#fbeee0', '#c88aff', '#8a6a70'), 'abyss': ('#2f4a7a', '#3a7aa0', '#4ad0c0', '#1f3a8a', '#6a80b0', '#ff8af0', '#3a3a6a'),
+ 'cloud': ('#dceef4', '#9fcfe6', '#ffc4da', '#6aaef4', '#fbe9c6', '#ffcf4a', '#a88fb0'), 'coral': ('#ffdcb4', '#ff8f8a', '#ff6a86', '#22c4c4', '#fff3de', '#ffe04a', '#d8566a'), 'fungi': ('#8f9a62', '#7a56a4', '#e0506a', '#5a76c0', '#ccb49e', '#7affd0', '#f2e4d0'), 'ember': ('#6a4450', '#e88a2a', '#ffb43a', '#ff9a1e', '#dcbc80', '#fff0a0', '#3c2638')}
 def tree(s, b, v):
     g, hg, lf, wa, pa, fl, tk = BIO[b]; bk = M(tk, dark(tk, .35), FUR, 9); R = np.random.RandomState(v * 7 + len(b)); ms = [M(lf, light(lf, .3), PATCH, 7), M(dark(lf, .18), lf, PATCH, 7), M(light(lf, .14), light(lf, .4), PATCH, 7)]
     root = lambda r, n=5: [s.cone((0, .1, 0), (math.cos(a) * r * 2.4, .0, math.sin(a) * r * 2.4), r * .7, r * .25, bk, .05) for a in np.arange(.3, 6.3, 6.28 / n)]
@@ -30,6 +31,21 @@ def tree(s, b, v):
             y = .32 + i * .27; W = .5 - i * .115
             for j in range(9): a = j * .698 + i * .35; d = V(math.cos(a), -.5, math.sin(a)); s.group(); s.leaf((0, y + .26, 0), nrm(d), W * 1.25, .15 - .02 * i, M(lf, dark(lf, .25), VEIN), .05, -.03, .6, up=(0, 1, 0)); s.leaf((0, y + .3, 0), nrm(d), W * .95, .115 - .018 * i, M('#ffffff', '#cfe4f8', BELLY), .05, -.03, .55, up=(0, 1, 0))
         s.group(); s.cone((0, 1.35, 0), (0, 1.62, 0), .08, .004, '#ffffff')
+    elif b == 'cloud': # arbres à nuages roses
+        H = (.55, .7, .5)[v]; s.tube([(0, 0, 0), (.06 * (v - 1), H * .5, 0), (0, H, 0)], [.1, .07, .06], bk, 8); root(.085, 4)
+        for i, (x, y, z, q) in enumerate(((0, .42, 0, .34), (-.34, .28, .08, .24), (.34, .3, .06, .25), (.02, .22, .24, .24), (0, .74, -.02, .22))): s.group(); fluff(s, (x, H + y, z), q * .72, q * .55, 15, M(('#ffffff', lf, light(lf, .4))[(i + v) % 3], (lf, light(lf, .5), '#ffffff')[(i + v) % 3], BELLY), i + v, .06, (1.15, .8, 1))
+        if v == 1: [s.group().gem((.3 * math.cos(a), H + .1, .32 * abs(math.sin(a)) + .08), (0, -1, 0), .16, .03, M(fl, '#ffffff', TIP, emi=.5)) for a in (.6, 1.5, 2.5)]
+    elif b == 'coral': # coraux géants
+        cs = [M(lf, light(lf, .5), TIP), M('#ff9a5a', '#ffe8b0', TIP), M('#c86ae0', '#ffd0ff', TIP)][v]; R2 = np.random.RandomState(v + 2)
+        def br(p, d, L, r, n):
+            e = p + nrm(d) * L; s.group(); s.tube([p, (p + e) / 2 + V(.02, .02, 0), e], [r, r * .85, r * .7], cs, 5); [br(e, nrm(d) + V(q, .25, R2.uniform(-.25, .35)), L * .76, r * .68, n - 1) for q in ((-.62, .6) if n % 2 else (-.5, .05, .62))] if n else s.ball(e, r * 1.05, light(lf, .55) if v == 0 else '#fff0c0')
+        [br(V(x, 0, .0), V(x * 2.4, 1, 0), .42 - .05 * abs(x) * 4, .085, 2) for x in (-.13, .13)]
+        if v == 2: s.group(); s.ell((.0, .1, .16), (.3, .13, .16), M('#ffb06a', '#ffe8c0', PATCH, 9))
+    elif b == 'fungi': # champignons géants
+        for i, (x, z, H, W) in enumerate((((0, 0, .95, .5),), ((-.12, -.04, 1.05, .38), (.26, .1, .62, .28)), ((.1, 0, .8, .42), (-.27, .08, .5, .24), (.36, .14, .36, .17)))[v]):
+            cp = M((lf, '#8a5ae0', '#ffa02e')[(i + v) % 3], '#fff4e8', SPOT, 3.2, emi=.08); s.group(); s.tube([(x, 0, z), (x + .04, H * .5, z), (x, H, z)], [.17 * W * 2, .1 * W * 2, .11 * W * 2], M(tk, '#cbb0a0', RIB, 9), 7); s.group(); s.ell((x, H + W * .12, z), (W, W * .62, W), cp); s.group(); s.cyl((x, H - .0, z), W * .9, .025, M('#fff0e0', '#d8a8b8', STRIPE, 44), .02); s.group(); s.ring((x, H * .7, z), .13 * W * 2, .03, M('#fff8ec')); [s.group().ball((x + W * .8 * math.cos(a), H - .1 - .04 * (q % 2), z + W * .75 * abs(math.sin(a))), .024, M(fl, emi=.9)) for q, a in enumerate((.4, 1.1, 1.8, 2.6))]
+    elif b == 'ember': # arbres-braises, feuilles de lumière
+        P = s.tube([(0, 0, 0), (.06 * (v - 1), .4, 0), (0, .78, 0)], [.13, .09, .06], bk, 9); root(.1); lv = [M(lf, '#fff6c0', VEIN, emi=.45), M('#ff7a2a', '#ffe08a', VEIN, emi=.4), M('#ffd86a', '#ffffff', VEIN, emi=.5)]; g2 = np.random.RandomState(v + 9); s.group(); s.ell((0, 1.04, 0), (.3, .26, .28), M('#c8501e', '#ffb03a', PATCH, 6, emi=.3)); [(s.group(), s.leaf(q * .7 + V(0, 1.02, 0), nrm(q + V(0, .2, 0)), .3, .085, lv[i % 3], .018, 0, .5, up=g2.randn(3))) for i in range(46 + 8 * v) for q in [nrm(g2.randn(3) + V(0, .15, .3)) * V(.5, .42, .46)]]; [s.group().ball((.55 * math.cos(a), 1.05 + .4 * math.sin(a * 2), .4 * math.sin(a)), .022, LED('#fff0a0')) for a in np.arange(.3, 6.2, .9)]
     else: # cendre, orage, abysses : arbres tordus
         P = s.tube([(0, 0, 0), (.08 * (v - 1) + .04, .35, 0), (-.06, .68, 0)], [.13, .09, .065], bk, 9); root(.1); tips = []
         for i, a in enumerate(np.arange(.2, 6.2, 1.05)): e = V(math.cos(a) * .44, .98 + .15 * math.sin(i * 2.3), math.sin(a) * .36); s.tube([P[-2], (P[-1] + e) / 2 + V(0, .08, 0), e], [.05, .035, .015], bk, 6); tips.append(e)
@@ -37,7 +53,9 @@ def tree(s, b, v):
 def rock(s, b, v):
     g = BIO[b][0]; c = mix(g, '#8a8698', .7) if b != 'ash' else hx('#54465c'); m = M(c, light(c, .3), PATCH, 5); R = np.random.RandomState(v + 3); [(s.group() if i == 0 else s).box((.2 * math.cos(a) * (i > 0), .15 + .07 * (i == 0), .14 * math.sin(a) * (i > 0)), (.2 - .03 * i, .17 - .02 * i + .06 * (i == 0), .17 - .02 * i), m, .07, d=(1, R.uniform(-.4, .4), R.uniform(-.5, .5)), k=.04) for i, a in enumerate((0, .6, 3.6, 5)[:3 + v])]
     if b in ('snow', 'ice'): s.ell((0, .38, 0), (.2, .07, .16), '#ffffff', .06)
-    elif b in ('glass', 'abyss', 'star'): [s.group().gem((.1 * i, .2, .05), (.3 * i, 1, .3), .35, .07, M(BIO[b][5], '#ffffff', TIP, gloss=1, emi=.35)) for i in (-1, 0, 1)]
+    elif b in ('glass', 'abyss', 'star', 'ember'): [s.group().gem((.1 * i, .2, .05), (.3 * i, 1, .3), .35, .07, M(BIO[b][5], '#ffffff', TIP, gloss=1, emi=.35)) for i in (-1, 0, 1)]
+    elif b == 'cloud': fluff(s, (0, .1, .12), .2, .09, 16, M('#ffffff', '#cfe4f8', BELLY), 2, .05, (1.6, .5, .9))
+    elif b == 'coral': [(s.group(), s.tube([(.12 * i, .2, .1), (.17 * i, .42, .1), (.22 * i, .56, .12)], [.035, .03, .022], M(('#ff6a86', '#ffb04a', '#c86ae0')[i + 1], '#fff0d0', TIP), 5)) for i in (-1, 0, 1)]; flower(s, (.12, .24, .2), .1, 7, M('#ffe04a', '#ffffff', TIP), '#ff8a5a', (0, .5, 1))
     elif b == 'mecha': gear(s, (.05, .26, .17), .15, M('#b8763a', gloss=.7), (0, .3, 1))
     else: fluff(s, (-.08, .36, .0), .1, .05, 12, M(BIO[b][2], light(BIO[b][2], .35), PATCH, 14), 2, .04, (1.5, .35, 1.1))
 def tuftg(s, b, v): # touffe d'herbe haute
@@ -49,7 +67,7 @@ def blossom(s, b, v):
 ROOF = {'heal': '#3fb8a4', 'shop': '#ee9436', 'circle': '#6a4ac0', 'market': '#3d7ad8', 'house': '#cc5a42', 'hall': '#b8426a'}
 def house(s, kind, w, h, cold=0):
     """w x h cases ; 1 unité = 1 case. Base du mur avant à z = 0."""
-    W = w / 2 - .12; D = h * .3; zc = -D; H = 1.75 if kind != 'circle' else 2.5; wl = {'heal': '#fff3de', 'shop': '#ffeccb', 'circle': '#d8d0f0', 'market': '#f6eede', 'house': '#f6e4c6', 'hall': '#f4dce0'}[kind]; wd = M('#8a5a3a', '#6a4028', PLANK, 4); st = M('#a8a0b8', '#7a7290', BRICK, 3.2); rc = ROOF[kind]; rf = M(rc, dark(rc, .42), TILE, 3.4)
+    W = w / 2 - .12; D = h * .3; zc = -D; H = 1.75 if kind != 'circle' else 2.5; wl = {'heal': '#fff3de', 'shop': '#ffeccb', 'circle': '#d8d0f0', 'market': '#f6eede', 'house': '#f6e4c6', 'hall': '#f4dce0', 'atelier': '#ecd8c4'}[kind]; wd = M('#8a5a3a', '#6a4028', PLANK, 4); st = M('#a8a0b8', '#7a7290', BRICK, 3.2); rc = ROOF[kind]; rf = M(rc, dark(rc, .42), TILE, 3.4)
     s.group(); s.box((0, H / 2, zc), (W, H / 2, D - .08), M(wl, emi=.5), .03); s.group(); s.box((0, .16, zc), (W + .06, .17, D - .02), st, .03)
     [s.group().box((x, H / 2, .0 - .06), (.065, H / 2, .065), wd, .02) for x in (-W, W)]; s.group(); s.box((0, H * .66 if kind == 'circle' else .78, -.06), (W, .05, .05), wd, .015)
     if kind != 'circle':
@@ -70,6 +88,7 @@ def house(s, kind, w, h, cold=0):
         if kind == 'heal': s.group(); s.ball(q + V(-.075, .05, 0), .1, '#ff6b80'); s.ball(q + V(.075, .05, 0), .1, '#ff6b80', .03); s.cone(q + V(0, .0, 0), q + V(0, -.16, 0), .12, .012, '#ff6b80', .05)
         if kind == 'shop': s.group(); s.box(q + V(0, -.04, 0), (.14, .11, .04), M('#b5703c'), .03); s.ring(q + V(0, .08, 0), .075, .018, '#7a4a28', (0, 0, 1)); s.ball(q + V(0, -.03, .05), .03, '#ffc94a')
         if kind == 'market': s.group(); s.cone(q + V(0, -.16, 0), q + V(0, .16, 0), .018, .018, '#6a4028'); s.cone(q + V(-.16, .11, 0), q + V(.16, .11, 0), .016, .016, '#6a4028'); [s.group().ell(q + V(.16 * z, -.04, .02), (.085, .04, .05), M('#ffc94a', gloss=1)) for z in (1, -1)]
+        if kind == 'atelier': gear(s, q + V(0, -.01, .02), .19, M('#8a7a98', gloss=.8), d)
         if kind in ('circle', 'hall'): flame(s, q + V(0, -.16, .02), .34, .09)
     [fluff(s, (x, .1, .12), .13, .08, 10, M('#4fa850' if not cold else '#8ab8c0', '#8fd870' if not cold else '#ffffff', PATCH, 9), 3, .04, (1.2, .8, .7)) for x in (-W - .02, W + .02)]
 def altar(s, lit): st = M('#a99cca', '#7a6a9a', BRICK, 4); s.cyl((0, .08, 0), .56, .08, st, .03); s.group(); s.cyl((0, .2, 0), .42, .06, st, .02); s.group(); s.cone((0, .24, 0), (0, .75, 0), .2, .15, M('#c8bce4', '#8a7ab0', RIB, 8)); s.group(); s.cyl((0, .8, 0), .28, .06, st, .03); [s.group().gem((math.cos(a) * .48, .16, math.sin(a) * .48), (math.cos(a) * .2, 1, math.sin(a) * .2), .34, .07, M('#b46cff' if lit else '#7a7088', '#ffffff' if lit else '#a098b0', TIP, emi=.5 if lit else 0)) for a in (.5, 2.6, 4.1, 5.6)]; (flame(s, (0, .84, 0), .5, .13, '#a04aff', '#ffc0ff') if lit else None)
@@ -91,8 +110,8 @@ def portal(s): # entrée de donjon
 def lamp(s): s.cyl((0, .05, 0), .13, .05, '#5a5068', .02); s.cone((0, .05, 0), (0, 1.05, 0), .04, .03, '#5a5068'); s.group(); s.cyl((0, 1.07, 0), .1, .015, '#4a4058'); s.group(); s.ell((0, 1.2, 0), (.09, .12, .09), LED('#ffe29a')); s.group(); s.cone((0, 1.3, 0), (0, 1.45, 0), .13, .01, '#4a4058')
 def fountain(s): st = M('#c0b8d4', '#8a80a8', BRICK, 4); s.cyl((0, .16, 0), .92, .16, st, .04); s.group(); s.cyl((0, .28, 0), .78, .06, M('#5ab8f0', '#e8fbff', PATCH, 5, gloss=1, emi=.25), .02); s.group(); s.cone((0, .2, 0), (0, .8, 0), .16, .1, st); s.group(); s.cyl((0, .84, 0), .4, .06, st, .04); s.group(); s.cyl((0, .9, 0), .32, .03, M('#5ab8f0', '#e8fbff', PATCH, 6, emi=.25), .01); [(s.group(), s.tube([(0, 1.12, 0), (.24 * math.cos(a), 1.1, .24 * math.sin(a)), (.5 * math.cos(a), .6, .5 * math.sin(a)), (.58 * math.cos(a), .32, .58 * math.sin(a))], [.035, .035, .03], M('#bfeeff', emi=.5, ink=.3), 9)) for a in np.arange(.3, 6.2, 1.05)]; flame(s, (0, .95, 0), .4, .09, '#ffb02e', '#fff6c0')
 def shot(fn, a, W, H, ppu, cy=None, pit=33): # ppu : pixels par case
-    s = S(); fn(s, *a); return img(rig(s, W, H, 2, (0, (H / 2 - 10) / ppu), H / ppu, 0, pit, 1.3))
-JOBS = {}
+    s = S(); fn(s, *a); return img(rig(s, W * HD, H * HD, 2, (0, (H / 2 - 10) / ppu), H / ppu, 0, pit, 1.3 * HD * .85)) # HD : double définition
+HD = 2; JOBS = {}
 for b in BIO:
     for v in range(3): JOBS[f'tree_{b}_{v}'] = (tree, (b, v), 128, 160, 82)
     for v in range(2): JOBS[f'rock_{b}_{v}'] = (rock, (b, v), 72, 68, 82); JOBS[f'grass_{b}_{v}'] = (tuftg, (b, v), 80, 62, 66); JOBS[f'flower_{b}_{v}'] = (blossom, (b, v), 56, 52, 72)
