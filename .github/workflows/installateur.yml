@@ -1,0 +1,41 @@
+name: Installateur
+on:
+  push: { branches: [main], paths: [manifeste.json, 'installeur/**', .github/workflows/installateur.yml] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  fabrique:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis && pip install --break-system-packages -q ziglang==0.17.1
+      - run: node tests/maj.mjs
+      - run: bash installeur/construire.sh "$RUNNER_TEMP/b" && cp "$RUNNER_TEMP/b/Lumivarn-Installation.exe" .
+      - uses: actions/upload-artifact@v4
+        with: { name: installateur, path: Lumivarn-Installation.exe }
+  essai:
+    needs: fabrique
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: installateur }
+      - run: powershell -ExecutionPolicy Bypass -File installeur/essai.ps1
+        timeout-minutes: 12
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: photos, path: '*.png' }
+  publie:
+    needs: essai
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: installateur }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V=v$(jq -r .version manifeste.json)
+          gh release view "$V" >/dev/null 2>&1 && gh release upload "$V" Lumivarn-Installation.exe --clobber || gh release create "$V" Lumivarn-Installation.exe --target "$GITHUB_SHA" --title "Lumivarn ${V#v}" --notes "Télécharge Lumivarn-Installation.exe et ouvre-le. Si tu as déjà le jeu, il se met à jour tout seul."

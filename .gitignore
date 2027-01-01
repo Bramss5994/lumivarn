@@ -1,0 +1,5 @@
+sauvegarde/
+node_modules/
+*.so
+__pycache__/
+*.exe

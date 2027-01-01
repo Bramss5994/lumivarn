@@ -1,0 +1,318 @@
+// Lumivarn - données du jeu (univers original)
+export const ELEMENTS = [
+  { name: 'Feu', color: '#ff6b35' }, { name: 'Eau', color: '#3aa0ff' }, { name: 'Herbe', color: '#54c04a' }, { name: 'Électrique', color: '#ffcf2e' }, { name: 'Terre', color: '#c08a55' },
+  { name: 'Ombre', color: '#a274e0' }, { name: 'Glace', color: '#86e2f4' }, { name: 'Astral', color: '#ff93d2' }, { name: 'Robotique', color: '#a9b9cc' },
+];
+// Chaque type domine ceux de sa liste (dégâts x1,5) et leur résiste (x0,67).
+export const STRONG = [[2, 6, 8], [0, 4], [1, 4], [1, 8], [0, 3], [7, 3], [2, 5], [5, 0], [6, 7]];
+export function effectiveness(atk, defs) { let m = 1; for (const d of defs) { if (STRONG[atk].includes(d)) m *= 1.5; else if (STRONG[d].includes(atk)) m *= 0.67; } return m; }
+export const weakOf = e => STRONG.flatMap((l, i) => l.includes(e) ? [i] : []);
+
+const S = {};
+const add = (id, name, elem, o) => { S[id] = { id, name, elem, cost: 3, min: 1, max: 1, pow: 0, aoe: 0, cd: 0, side: 'enemy', st: 'charge', ...o }; };
+add('heurt', 'Heurt', -1, { pow: 52 });
+const KIT = [
+  ['Escarbille', 'Poing de braise', 'Pluie de cendres', 'Brasier royal', 'Marque ardente', { t: 'burn', v: 10, n: 3 }, 'Cœur de volcan', 'orb slash rain beam smoke nova'],
+  ['Jet salé', 'Lame de fond', 'Ressac', 'Grande marée', 'Eau claire', { t: 'heal', v: 34 }, 'Colère des abysses', 'orb slash wave wave heal vortex'],
+  ['Épine filante', 'Fouet de ronce', 'Jardin sauvage', 'Colère des racines', 'Entrave de lierre', { t: 'mp', v: -2, n: 2 }, 'Éveil de la forêt', 'orb slash vines vines vines nova'],
+  ['Étincelle', 'Choc direct', 'Arc brisé', "Colonne d'orage", 'Surtension', { t: 'atk', v: 30, n: 3 }, 'Ciel déchiré', 'bolt charge bolt beam buff bolt'],
+  ['Éclat de pierre', 'Masse de granit', 'Éboulis', 'Chute du mont', 'Peau de roche', { t: 'def', v: 40, n: 3 }, 'Fin de montagne', 'orb quake rain quake buff quake'],
+  ['Souffle gris', 'Griffe voilée', 'Nappe trouble', 'Nuit sans fond', 'Vertige', { t: 'ap', v: -2, n: 1 }, 'Dernière veille', 'smoke slash smoke vortex vortex nova'],
+  ['Aiguille froide', 'Croc gelé', 'Bourrasque', 'Hiver soudain', 'Sol gelé', { t: 'mp', v: -2, n: 2 }, 'Âge de glace', 'orb slash rain crystals crystals crystals'],
+  ["Rai d'étoile", 'Poussée lunaire', 'Poussière céleste', 'Chute de comète', 'Lueur douce', { t: 'heal', v: 34 }, 'Nuit des mille étoiles', 'beam charge stars rain heal stars'],
+  ['Boulon perdu', 'Piston', 'Tempête de rouages', 'Rayon chirurgical', 'Protocole bouclier', { t: 'def', v: 45, n: 3 }, 'Surcharge finale', 'gears charge gears beam buff nova'],
+];
+KIT.forEach((k, e) => {
+  const st = k[7].split(' '), fx = k[5], ally = ['heal', 'atk', 'def'].includes(fx.t);
+  add(`a${e}`, k[0], e, { min: 1, max: 5, pow: 42, st: st[0] }); add(`b${e}`, k[1], e, { cost: 4, pow: 80, st: st[1] });
+  add(`c${e}`, k[2], e, { cost: 4, min: 2, max: 5, pow: 46, aoe: 1, cd: 2, st: st[2] }); add(`d${e}`, k[3], e, { cost: 5, min: 1, max: 4, pow: 100, cd: 3, st: st[3] });
+  add(`e${e}`, k[4], e, { cost: 3, min: ally ? 0 : 1, max: 4, pow: ally ? 0 : 20, cd: 2, side: ally ? 'ally' : 'enemy', fx, st: st[4] }); add(`u${e}`, k[6], e, { cost: 6, min: 1, max: 5, pow: 118, aoe: 1, cd: 5, st: st[5], big: 1 });
+});
+export const SKILLS = S;
+
+// nom x3, silhouette, types, tendance (pv, atk, def, vit), technique signature, style d'animation
+const FAM = [
+  ['Broussin Broussard Broussaroc', 'quad', [2], [105, 50, 54, 46], "Charge du sous-bois", 'charge'],
+  ['Pollinet Pollivole Pollitempête', 'bug', [2, 3], [84, 54, 44, 64], "Pollen étourdissant", 'smoke'],
+  ['Chapeline Chapelore Chapelombre', 'quad', [2, 5], [110, 48, 52, 38], "Sommeil des spores", 'smoke'],
+  ['Ramurin Ramurelle Ramurroi', 'stag', [2], [98, 55, 50, 55], "Branche-mère", 'vines'],
+  ['Lianou Lianeska Lianaconde', 'serp', [2, 1], [96, 54, 46, 52], "Étreinte de liane", 'vines'],
+  ['Tisonnet Tisondre Tisonarque', 'quad', [0], [92, 58, 44, 60], "Griffes de tison", 'slash'],
+  ['Ambrelle Ambrevol Ambregarde', 'bird', [0], [84, 58, 42, 68], "Pluie d'ambre", 'rain'],
+  ['Scoriot Scorifer Scoriarche', 'golem', [0, 4], [112, 52, 58, 32], "Éruption paresseuse", 'quake'],
+  ['Lampyr Lampyron Lampyrax', 'bug', [0, 7], [82, 60, 42, 62], "Ballet de lucioles", 'stars'],
+  ['Fumerin Fumerolle Fumancien', 'wisp', [0, 5], [80, 62, 42, 62], "Encens du soir", 'smoke'],
+  ['Clapotin Clapotis Clapoural', 'fish', [1], [98, 54, 48, 54], "Cap sur la houle", 'wave'],
+  ['Nacrette Nacrelune Nacrépée', 'shell', [1, 7], [108, 46, 62, 34], "Torsade de nacre", 'beam'],
+  ['Ondulin Ondulune Ondulame', 'jelly', [1], [96, 56, 46, 50], "Valse des rubans", 'wave'],
+  ['Pincelot Pincevague Pincemarée', 'crab', [1, 4], [102, 56, 56, 38], "Rayon du phare", 'beam'],
+  ['Anguillou Anguillard Anguillune', 'serp', [1, 3], [90, 58, 44, 62], "Décharge lunaire", 'bolt'],
+  ['Résonin Résonaute Résonorage', 'quad', [3], [88, 58, 44, 68], "Note tonnante", 'bell'],
+  ['Crépitou Crépitaile Crépitonnerre', 'bird', [3], [82, 60, 42, 70], "Plongeon survolté", 'charge'],
+  ['Bobinou Bobinion Bobinarc', 'bug', [8, 3], [92, 54, 54, 50], "Bobine en boucle", 'bolt'],
+  ['Filamou Filamède Filaméduse', 'jelly', [3, 1], [90, 60, 44, 54], "Filament blanc", 'beam'],
+  ['Galetin Galetor Galetitan', 'golem', [4], [118, 52, 60, 28], "Chute du cairn", 'quake'],
+  ['Cuirassou Cuirassel Cuirassaut', 'shell', [4], [112, 50, 64, 30], "Roulé de tuiles", 'charge'],
+  ['Gravillon Gravicorne Gravimont', 'stag', [4, 2], [106, 54, 56, 42], "Corne des cimes", 'charge'],
+  ['Crabouille Crabastion Crabastille', 'crab', [4, 0], [106, 56, 58, 34], "Herse de braise", 'slash'],
+  ['Voilin Voilombre Voilespectre', 'wisp', [5], [82, 62, 42, 62], "Linceul tiède", 'vortex'],
+  ['Moisillon Moisombre Moisissaure', 'shroom', [5, 2], [108, 52, 50, 36], "Compost vorace", 'vines'],
+  ['Corvelin Corvebrume Corvenuit', 'bird', [5], [84, 60, 42, 68], "Bec de nuit", 'slash'],
+  ['Brumelet Brumelame Brumelarge', 'fish', [5, 1], [94, 56, 46, 56], "Leurre de brume", 'vortex'],
+  ['Givrelin Givrelou Givreloup', 'quad', [6], [92, 58, 46, 62], "Hurlement boréal", 'wave'],
+  ['Congelet Congelor Congélithe', 'golem', [6, 4], [114, 52, 60, 30], "Trompe de givre", 'crystals'],
+  ['Frisquet Frisquaile Frisquaigle', 'bird', [6], [84, 58, 44, 68], "Plume de neige", 'rain'],
+  ['Stalacte Stalacerf Stalacroi', 'stag', [6], [98, 56, 50, 54], "Bois de cristal", 'crystals'],
+  ['Lunelot Lunelueur Lunéclat', 'wisp', [7], [84, 62, 44, 58], "Croissant rêveur", 'stars'],
+  ['Cométin Cométaure Cométoile', 'stag', [7, 0], [90, 60, 44, 64], "Traîne d'étoiles", 'charge'],
+  ['Astrelle Astrélytre Astréclipse', 'bug', [7, 5], [84, 60, 44, 62], "Éclipse totale", 'nova'],
+  ['Orbille Orbiline Orbital', 'jelly', [7], [98, 56, 48, 46], "Gravité douce", 'vortex'],
+  ['Satellou Satellor Satellarque', 'shell', [7, 4], [110, 50, 62, 32], "Pluie de lunes", 'rain'],
+  ['Fournelet Fournécaille Fournarque', 'golem', [8, 0], [94, 60, 50, 54], "Fourneau ouvert", 'beam'],
+  ['Salinou Salinaile Salinarque', 'drake', [1], [98, 57, 52, 50], "Sel ancien", 'crystals'],
+  ['Mousselin Moussécaille Moussarque', 'quad', [2, 4], [104, 54, 56, 44], "Fougère géante", 'vines'],
+  ['Antennin Antennole Antennorage', 'quad', [3], [88, 60, 46, 64], "Parabole d'orage", 'bolt'],
+  ['Ombrelin Ombrelame Ombrarque', 'bird', [8, 5], [90, 62, 46, 58], "Averse d'acier", 'rain'],
+  ['Grésillon Grésécaille Grésarque', 'drake', [6, 1], [96, 57, 54, 50], "Masse de grêle", 'quake'],
+  ['Stellin Stellécaille Stellarque', 'quad', [7, 3], [92, 62, 48, 58], "Ligne d'étoiles", 'stars'],
+  ['Pétalin Pétalou Pétalune', 'quad', [2, 7], [100, 54, 50, 46], "Semis de lune", 'stars'],
+  ['Pavotin Pavotou Pavotardent', 'quad', [0, 2], [92, 60, 44, 52], "Jupon de flammes", 'nova'],
+  ['Liserelle Liserine Liserétoile', 'bird', [7], [94, 58, 48, 52], "Trompette d'aube", 'bell'],
+  ['Belladou Belladine Belladonuit', 'bug', [5, 2], [94, 58, 46, 52], "Baie noire", 'smoke'],
+  ['Edelin Edelou Edelgivre', 'quad', [6, 2], [102, 52, 54, 42], "Toison de gel", 'crystals'],
+  ['Nymphin Nymphelle Nymphéale', 'shell', [1, 2], [104, 52, 52, 44], "Perche du passeur", 'wave'],
+  ['Tourbelin Tourbelle Tourbéclair', 'shell', [8, 2], [90, 58, 46, 58], "Toupie solaire", 'gears'],
+  ['Tokelin Tokémi Tokémaître', 'golem', [4, 5], [116, 50, 62, 28], "Triple grondement", 'bell'],
+  ['Masquin Masquelin Masquenuit', 'quad', [5], [102, 56, 54, 40], "Jeu de masques", 'vortex'],
+  ['Bûchelin Bûchemin Bûchamane', 'golem', [2, 5], [114, 52, 56, 32], "Coup de souche", 'quake'],
+  ['Pilonin Pilonard Pilonnerre', 'stag', [8, 3], [104, 56, 56, 38], "Haute tension", 'bolt'],
+  ['Fétichon Fétichaud Fétichardent', 'quad', [0], [104, 58, 52, 38], "Danse du brasero", 'nova'],
+  ['Glaçonnet Glaçotem Glaçolosse', 'golem', [6], [114, 52, 60, 28], "Poings de banquise", 'crystals'],
+  ['Oraclin Oraclet Oraculaire', 'bird', [8, 7], [98, 60, 52, 42], "Minuit pile", 'gears'],
+  ['Raiette Raievague Raiabysse', 'ray', [1, 5], [98, 56, 48, 56], "Voile des abysses", 'vortex'],
+  ['Planelin Planéclair Planorage', 'bird', [8, 3], [88, 60, 44, 66], "Hélice éclair", 'gears'],
+  ['Mantelin Mantélune Mantétoile', 'fish', [7, 1], [94, 60, 46, 58], "Cape filante", 'stars'],
+  ['Voguelin Voguombre Voguenuit', 'fish', [5, 7], [90, 60, 44, 60], "Abordage fantôme", 'wave'],
+  ['Glissin Glissegel Glissebanquise', 'fish', [6, 1], [96, 55, 50, 56], "Lames de patin", 'slash'],
+  ['Ardoisin Ardoisaile Ardoisiège', 'bird', [4], [104, 54, 56, 44], "Vol feuilleté", 'slash'],
+  ['Flottison Flottibraise Flottifournaise', 'jelly', [0, 3], [88, 61, 44, 62], "Montée en flammes", 'nova'],
+];
+const ANCIENTS = [
+  ['Sylvémone', 'stag', [2, 7], "L'arbre du premier jour", 'vines'], ['Mirevoile', 'wisp', [5, 2], 'Mille voiles', 'vortex'], ['Abyssalor', 'fish', [1, 5], 'Cathédrale engloutie', 'wave'], ['Kérauné', 'bird', [3, 0], "Serres de l'orage", 'bolt'],
+  ['Monolithar', 'golem', [4, 8], 'Heure du colosse', 'gears'], ['Nocteflore', 'bug', [5, 2], 'Jardin de minuit', 'slash'], ['Pyrarkhan', 'quad', [0, 4], 'Crinière solaire', 'nova'], ['Azurédène', 'serp', [2, 1], 'Cascade du ciel', 'wave'],
+  ['Hivernyx', 'quad', [6, 5], 'Aurore muette', 'stars'], ['Glaciarque', 'shell', [6, 4], 'Cité de gel', 'crystals'], ['Tempestral', 'serp', [3, 5], 'Œil du typhon', 'vortex'], ['Aurorion', 'stag', [7, 6], 'Premier matin', 'beam'],
+  ['Ferraillon', 'quad', [8, 0], 'Express de minuit', 'charge'], ['Ronçaleine', 'quad', [2, 5], 'Trois couronnes', 'vines'], ['Gyrofane', 'fish', [8, 1], 'Cap plein ciel', 'rain'], ['Miroitaure', 'golem', [7, 4], 'Sept ans de reflets', 'crystals'],
+  ['Gobesable', 'serp', [4, 7], 'Dernier grain', 'quake'], ['Lunécorce', 'stag', [7, 2], 'Racines de lune', 'stars'], ['Carillonne', 'jelly', [1, 7], 'Grand orgue', 'bell'], ['Éclipson', 'bug', [5, 8], 'Lance du zénith', 'beam'],
+];
+export const RARITY = [
+  { name: 'Commune', color: '#b9c0c9', w: 10, k: 1, lamp: 1 }, { name: 'Peu commune', color: '#6fd08c', w: 5, k: 1.03, lamp: .85 }, { name: 'Rare', color: '#62b4ff', w: 2, k: 1.07, lamp: .65 },
+  { name: 'Épique', color: '#c78bff', w: .7, k: 1.12, lamp: .45 }, { name: 'Légendaire', color: '#ffc83d', w: 0, k: 1, lamp: 1 }, { name: 'Unique', color: '#ff7a7a', w: 0, k: 1, lamp: 1 },
+];
+const EPIC = new Set([27, 33, 36, 40, 42, 59]), RARE = new Set([8, 11, 14, 18, 22, 32, 34, 37, 39, 41, 45, 47, 51, 56, 57, 60]);
+const rarityOf = f => EPIC.has(f) ? 3 : RARE.has(f) ? 2 : f % 3 === 1 ? 1 : 0;
+// Techniques signature : huit façons de jouer, réparties entre les familles
+const ARCH = [{ cost: 4, max: 1, pow: 88 }, { cost: 4, max: 6, pow: 62 }, { cost: 4, min: 2, max: 5, pow: 54, aoe: 1, cd: 2 }, { cost: 3, max: 3, pow: 40, fx: { t: 'burn', v: 9, n: 3 }, cd: 2 }, { cost: 4, max: 4, pow: 50, fx: { t: 'mp', v: -2, n: 2 }, cd: 2 }, { cost: 5, max: 3, pow: 96, cd: 2 }, { cost: 4, max: 4, pow: 48, fx: { t: 'ap', v: -2, n: 1 }, cd: 3 }, { cost: 5, max: 4, pow: 66, aoe: 1, cd: 3 }];
+const MELEE = new Set(['charge', 'slash']);
+export const SPECIES = [];
+FAM.forEach(([names, body, el, st, sig, sty], f) => {
+  add(`s${f}`, sig, el[0], { ...ARCH[MELEE.has(sty) ? (f % 2 ? 0 : 5) : [1, 2, 3, 4, 6, 7][f % 6]], st: sty, sig: 1 });
+  names.split(' ').forEach((name, s) => { const ra = rarityOf(f), k = [1, 1.18, 1.38][s] * RARITY[ra].k; SPECIES.push({ id: SPECIES.length, name, body, elems: s === 0 && el[0] !== 8 ? [el[0]] : el, family: f, stage: s, sig: `s${f}`, base: st.map(v => Math.round(v * k)), next: s < 2 ? { lvl: [18, 42][s], to: SPECIES.length + 1 } : null, rate: [0.9, 0.6, 0.35][s] * RARITY[ra].lamp, rarity: ra, ancient: false }); });
+});
+export const ANCIENT_BASE = FAM.length * 3, UNIQUE_BASE = ANCIENT_BASE + 12;
+ANCIENTS.forEach(([name, body, el, sig, sty], i) => { add(`s${100 + i}`, sig, el[0], { cost: 5, min: 1, max: 5, pow: 92, aoe: 1, cd: 3, st: sty, sig: 1, big: 1 }); SPECIES.push({ id: SPECIES.length, name, body, elems: el, family: 100 + i, stage: 3, sig: `s${100 + i}`, base: [165, 80, 76, 72], next: null, rate: i < 12 ? .22 : .3, rarity: i < 12 ? 4 : 5, ancient: true }); });
+
+export const MAX_LEVEL = 200;
+export const xpNeed = l => Math.round(20 + l * l * 2.2);
+export function learnset(sp) {
+  const e = sp.elems[0], e2 = sp.elems[1], L = [[1, 'heurt'], [1, `a${e}`], [8, `b${e}`], [12, sp.sig], [16, `e${e}`], [22, `c${e}`], [34, `d${e}`], [60, `u${e}`]];
+  if (e2 !== undefined) L.push([26, `a${e2}`], [30, `e${e2}`], [44, `c${e2}`], [90, `u${e2}`]); return L.sort((a, b) => a[0] - b[0]);
+}
+export const knownSkills = c => learnset(SPECIES[c.sp]).filter(([l]) => l <= c.lvl).map(x => x[1]);
+export function autoSkills(c) { const k = knownSkills(c); if (k.length <= 6) return k; const sig = SPECIES[c.sp].sig, r = k.filter(x => x !== sig).sort((a, b) => S[b].pow - S[a].pow), cheap = r.find(x => S[x].cost === 3 && S[x].max > 1 && S[x].pow); return [...new Set([sig, cheap, ...r.filter(x => S[x].pow)])].slice(0, 6); }
+export function stats(c) {
+  const b = SPECIES[c.sp].base, f = 0.35 + c.lvl * 0.065, up = 1 + (c.up || 0) * 0.03, g = 0.94 + (c.gift ?? 5) * 0.012, s = b.map(v => v * f * up * g);
+  return { hp: Math.round(s[0] * 1.15 + 12), atk: Math.round(s[1] + 4), def: Math.round(s[2] + 4), spd: Math.round(s[3] + 4) };
+}
+export const MP = { quad: 4, bird: 5, serp: 4, bug: 4, fish: 4, golem: 3, shroom: 3, shell: 3, jelly: 3, stag: 4, crab: 3, wisp: 4, drake: 4, ray: 5 };
+export const upCost = up => 2 + up;
+// Niveau de dresseur : +1 PA de réserve tous les 5 niveaux, +0,5 % d'attaque et de PV par niveau
+export const TRAINER_MAX = 60, trainerNeed = l => 60 + l * l * 14, reserveMax = l => 6 + Math.floor(l / 5), trainerBonus = l => 1 + (l - 1) * .005;
+
+export const ITEMS = {
+  lantern: { name: 'Lanterne', desc: 'Apprivoise un Écho sauvage affaibli.', price: 120, lamp: 1 }, lantern2: { name: 'Lanterne vive', desc: 'Flamme plus forte, lien plus facile.', price: 380, lamp: 1.6 }, lantern3: { name: "Lanterne d'aurore", desc: 'La meilleure flamme connue.', price: 1100, lamp: 2.6 },
+  potion: { name: 'Baume', desc: 'Rend 60 PV.', price: 80, heal: 60 }, potion2: { name: 'Grand baume', desc: 'Rend 250 PV.', price: 260, heal: 250 }, potion3: { name: 'Baume royal', desc: 'Rend 900 PV.', price: 700, heal: 900 },
+  spark: { name: 'Éclat de réveil', desc: 'Relève un Écho K.O. à la moitié de ses PV (hors combat).', price: 400, revive: 1 }, essence: { name: 'Essence', desc: 'Sert à renforcer un Écho (+3 % par rang).', price: 300 },
+};
+
+// 16 zones : 0 à 9 et leur boss, 10 la citadelle, 11 à 15 les zones sauvages ; puis 8 donjons (16 à 23)
+const Z = (name, village, biome, el, lv, g, hi, a) => ({ name, village, biome, el, lv, g, hi, a });
+export const REGIONS = [
+  Z('Clairval', 'Hameau de Clairval', 'prairie', [2, 3], 2, 'Dr Boom', "Mes expériences finissent toujours par un grand bruit. Reste à voir lequel de nous deux le fera !", 0),
+  Z('Bois-Murmure', 'Feuillecombe', 'forest', [2, 5], 11, 'Pixar', "Dans ce bois, chaque ombre travaille pour moi. Tu as déjà perdu le chemin, non ?", 1),
+  Z('Rivages de Nacre', 'Port-Nacre', 'beach', [1, 7], 21, 'Waiizy', "Détends-toi, respire l'air du large. Ensuite, la vague arrive.", 2),
+  Z('Plaines de Cuivre', 'Cuivrelande', 'gold', [3, 0], 31, 'Bylkus', "Je compte jusqu'à trois. D'habitude, personne n'entend le deux.", 3),
+  Z("Canyon d'Ocre", 'Roche-Ocre', 'canyon', [4, 0], 41, 'Bramss', "Ce canyon, je l'ai bâti pierre par pierre. Montre-moi ce que toi, tu sais construire.", 4),
+  Z('Marais de Mirelune', 'Pontebrume', 'swamp', [5, 1], 51, 'Baji', "On ne voit pas le fond du marais. C'est là que mes Échos t'attendent.", 5),
+  Z('Terres de Scorie', 'Forgecendre', 'ash', [0, 4], 61, 'Mkouz', "Ici, tout ce qui est faible a déjà fondu.", 6),
+  Z('Toundra de Frimas', 'Blanchefeu', 'snow', [6, 5], 71, 'Mbouz', "Mkouz brûle, moi je gèle. Tu aurais préféré l'affronter deux fois ?", 8),
+  Z('Pics de Givrefer', 'Hautefer', 'ice', [6, 8], 81, 'Vexor', "Peu de gens montent jusqu'ici. Encore moins redescendent fiers.", 9),
+  Z('Lande des Orages', 'Veille-Foudre', 'storm', [3, 5], 91, 'Tyrka', "Après moi, il n'y a plus que Zarkane. Je suis ta dernière chance de faire demi-tour.", 10),
+  Z('Citadelle des Étoiles', 'Citadelle', 'star', [7, 5], 102, 'Zarkane', "Dix Cercles rallumés, et te voilà. J'ai éteint les étoiles une par une. Tu seras la dernière.", 11),
+  Z('Forêt Engloutie', 'Halte des Nénuphars', 'drowned', [1, 2], 26, '', '', null), Z('Ruines Mécaniques', 'Camp des Rouages', 'mecha', [8, 3], 36, '', '', null), Z('Jardins Suspendus', 'Belvédère', 'orchard', [2, 7], 66, '', '', 7),
+  Z('Désert de Verre', 'Oasis Claire', 'glass', [7, 4], 86, '', '', null), Z('Abysses Lumineux', 'Dernière Lampe', 'abyss', [1, 5], 97, '', '', null),
+  ...[['Crypte des Ronces', 'forest', 1, 20, 13], ["Orgue Noyé", 'drowned', 11, 32, 18], ['Gare Fantôme', 'mecha', 12, 42, 12], ['Gorge du Ver', 'canyon', 4, 55, 16], ['Hangar des Nuages', 'orchard', 13, 74, 14], ['Racines de Lune', 'star', 7, 88, 17], ['Labyrinthe des Reflets', 'glass', 14, 110, 15], ["Puits de l'Éclipse", 'abyss', 15, 140, 19]].map(([name, biome, zone, req, u]) => ({ name, village: name, biome, el: [], lv: req, req, zone, unique: 192 + u, dungeon: true })),
+];
+REGIONS.forEach(r => { if (r.dungeon) r.el = REGIONS[r.zone].el; });
+export const LAST = 10, ZONES = 16;
+const NEED = { 11: 2, 12: 3, 13: 6, 14: 8, 15: 9 };
+export const gateBoss = r => r === 0 || r >= ZONES ? -1 : r <= LAST ? r - 1 : NEED[r];
+export const canEnter = (seals, r) => { const b = gateBoss(r); return b < 0 || seals.includes(b); };
+export const foeRank = (r, boss) => { const q = REGIONS[r].lv / 10; return Math.floor(boss ? q : q * .7); };
+export const regionLevel = r => [REGIONS[r].lv, REGIONS[r].lv + 5], arenaLevel = r => r === LAST ? 112 : 7 + r * 10;
+const stageFor = lv => lv >= 42 ? 2 : lv >= 18 ? 1 : 0;
+export function wildPool(r) {
+  const lv = regionLevel(r)[1], stage = stageFor(lv), el = REGIONS[r].el, out = [];
+  for (const sp of SPECIES) { if (sp.ancient) continue; const fam = FAM[sp.family][2], w = fam[0] === el[0] ? 5 : fam[0] === el[1] ? 4 : (sp.family * 7 + r * 5) % 13 < 2 ? 1 : 0; if (!w) continue; const q = w * RARITY[sp.rarity].w / 5; if (sp.stage === stage) out.push([sp.id, q * 2]); else if (sp.stage === stage - 1) out.push([sp.id, q * 1.2]); }
+  return out;
+}
+export const teamPool = (els, lvl) => SPECIES.filter(x => !x.ancient && els.includes(x.elems[0]) && x.stage === stageFor(lvl));
+export const STARTERS = [0, 48, 93]; // Broussin, Crépitou, Lunelot
+
+// ---------- grande histoire : 11 chapitres ----------
+// k : talk, beat (combats), catch (apprivoiser), find (indices), duel (capitaine), choice (choix), boss
+export const STORY = [
+  { t: 'Le premier feu', s: [
+    { k: 'talk', d: [['Maëlle', "Te voilà réveillé. Regarde l'horizon : cette brume n'était pas là hier. Elle a avalé les routes, et avec elles la moitié des lumières de Lumivarn."], ['Maëlle', "Je suis conteuse. Mon métier, c'est de retenir ce que les autres oublient. Et je n'ai jamais entendu parler d'une brume pareille."]] },
+    { k: 'catch', n: 1, d: [['Maëlle', "Tu ne peux pas partir seul. Dans les hautes herbes vivent les Échos : des êtres nés des vieilles lumières. Affaiblis-en un, puis tends-lui une lanterne. S'il te fait confiance, il te suivra."]] },
+    { k: 'beat', n: 4, d: [['Maëlle', "Il t'a choisi, c'est bon signe. Maintenant, entraînez-vous. Un lien, ça se muscle comme un bras."]] },
+    { k: 'find', n: 3, d: [['Maëlle', "Un berger dit avoir trouvé des lanternes brisées dans la campagne. Trouve-en trois. Je veux savoir qui casse nos lumières."]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Ce sceau gris gravé dans le verre... Les Éteigneurs. Je les croyais disparus. L'un d'eux rôde encore ici. Trouve-le, et fais-le parler."]], foe: 'Éteigneur Gris-de-Plomb' },
+    { k: 'choice', d: [['Éteigneur Gris-de-Plomb', "Assez ! J'ai deux enfants. On me paie pour casser des lampes, pas pour mourir. Laisse-moi filer, je t'en prie."], ['Maëlle', "C'est à toi de décider."]], o: [['Le laisser rentrer chez lui', 1, "Il te fixe, incrédule, puis s'enfuit en laissant tomber sa bourse. « Je m'en souviendrai. »", { money: 250, flag: 'pardon' }], ['Le livrer au village', -1, "Les villageois l'emmènent. Son regard, en partant, n'est pas de la haine. C'est de la peur.", { lantern: 5 }]] },
+    { k: 'boss', d: [['Maëlle', "Chaque boss d'arène garde un morceau de la brume. Le nôtre, c'est Dr Boom. Un génie, paraît-il. Un danger public, c'est sûr. Bats-le et la route du Bois-Murmure s'ouvrira."]] } ] },
+  { t: 'Le nom que disent les arbres', s: [
+    { k: 'talk', d: [['Maëlle', "Écoute. Le vent passe dans les feuilles et elles répètent toujours le même mot : Zarkane."], ['Maëlle', "C'est un nom d'homme. Un nom d'ici, même. Quelqu'un dans ce bois le connaît."]] },
+    { k: 'find', n: 3, d: [['Maëlle', "Les anciens gravaient leurs souvenirs dans l'écorce. Cherche trois écorces gravées. Les arbres ont meilleure mémoire que nous."]] },
+    { k: 'beat', n: 6, d: [['Maëlle', "« Zarkane, gardien de la flamme. » Gardien ? Celui qui éteint tout était donc chargé de protéger ? Continue d'avancer, les Échos d'ici deviennent nerveux."]] },
+    { k: 'choice', d: [['Maëlle', "Regarde, un vieil arbre malade. Son cœur brille encore un peu. On peut lui donner une de nos Essences... ou prendre cette lumière pour la route."]], o: [["Soigner l'arbre", 1, "Une feuille neuve s'ouvre aussitôt. Le murmure du bois change de ton : on dirait un merci.", { flag: 'arbre', essence: 2 }], ['Prendre sa lumière', -1, "La lueur glisse dans ta lanterne. Derrière toi, le murmure s'arrête net.", { lantern2: 4 }]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Quelqu'un nous suit depuis la clairière. Une femme, capuche grise. Va à sa rencontre avant qu'elle ne choisisse le moment."]], foe: 'Éteigneuse Sans-Bruit' },
+    { k: 'catch', n: 2, d: [['Éteigneuse Sans-Bruit', "Tu te bats bien. Alors écoute : Zarkane n'est pas un monstre. C'est le seul qui ait vu ce que la lumière fait vraiment."], ['Maëlle', "Ne la laisse pas entrer dans ta tête. Renforce ton équipe, Pixar ne fait pas de cadeau."]] },
+    { k: 'boss', d: [['Maëlle', "Pixar connaît chaque sentier, chaque ombre. Et il sait qui est Zarkane. Il ne parle qu'à ceux qui le battent."]] } ] },
+  { t: 'Les phares muets', s: [
+    { k: 'talk', d: [['Maëlle', "La mer ! Pixar t'a donc dit la vérité : Zarkane était gardien du Grand Feu, à la citadelle. Le plus haut poste qui existe."], ['Maëlle', "Ici, trois phares se sont tus en une nuit. Les pêcheurs n'osent plus sortir."]] },
+    { k: 'find', n: 4, d: [['Maëlle', "Les lentilles des phares ont été démontées et jetées. Retrouve-en quatre, on pourra peut-être en rallumer un."]] },
+    { k: 'beat', n: 7, d: [['Maëlle', "Beau travail. Des Échos affolés attaquent le port pendant que les pêcheurs réparent. Protège-les."]] },
+    { k: 'choice', d: [['Maëlle', "Il reste assez de verre pour un seul phare. Celui du port ramènera les bateaux. Celui du cap éclairera l'île-hôpital, où il n'y a que douze malades."]], o: [['Rallumer le cap', 1, "Une lumière fragile tremble sur l'île. Le lendemain, douze lettres de remerciement arrivent au port, à la rame.", { potion2: 5, flag: 'cap' }], ['Rallumer le port', 0, "Les voiles reviennent une à une. Le marché reprend, et ta bourse s'alourdit.", { money: 1500 }]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Un capitaine des Éteigneurs se vante d'avoir coupé les phares lui-même. Il attend sur la côte. Il t'attend, toi."]], foe: 'Capitaine Marée-Noire' },
+    { k: 'catch', n: 2, d: [['Capitaine Marée-Noire', "Tu crois sauver des bateaux ? C'est un phare qui a guidé le feu jusqu'au village de Zarkane. Demande-lui, si tu arrives jusque-là."]] },
+    { k: 'boss', d: [['Maëlle', "Un feu guidé par un phare... Waiizy a grandi sur ces plages. Il était là. Il ne dira rien tant que tu n'auras pas tenu face à ses vagues."]] } ] },
+  { t: "L'éclair volé", s: [
+    { k: 'talk', d: [['Maëlle', "Waiizy a fini par pleurer. Il y a douze ans, le Grand Feu a débordé. Un village entier a brûlé : Pontebrume-le-Vieux. Zarkane y avait sa famille."], ['Maëlle', "Et ici, on vole l'éclair des Plaines. Quelqu'un remplit des bocaux d'orage. Pour quoi faire ?"]] },
+    { k: 'beat', n: 8, d: [['Maëlle', "Sans foudre, les Échos des plaines dépérissent ou deviennent fous. Calme-les avant qu'ils ne se blessent."]] },
+    { k: 'find', n: 4, d: [['Maëlle', "Les voleurs ont laissé des bocaux pleins derrière eux. Quatre, d'après les fermiers. Attention aux doigts."]] },
+    { k: 'choice', d: [['Maëlle', "Ces bocaux grondent encore. On peut rendre l'éclair au ciel. Ou le donner à ton équipe : il la rendrait bien plus forte."]], o: [["Rendre l'éclair au ciel", 1, "Le tonnerre roule jusqu'à l'horizon, comme un rire. L'herbe se redresse.", { flag: 'ciel', essence: 4 }], ["Le donner à l'équipe", -1, "Tes Échos crépitent. L'un d'eux te regarde autrement.", { up: 1 }]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "La voleuse en chef s'appelle Volta. On la dit plus rapide que ses propres éclairs."]], foe: 'Capitaine Volta' },
+    { k: 'catch', n: 3, d: [['Capitaine Volta', "L'orage, c'est pour la machine de la citadelle. Quand elle sera pleine, plus aucun feu ne pourra naître. Nulle part. Plus de feu, plus d'incendie. C'est beau, non ?"]] },
+    { k: 'boss', d: [['Maëlle', "Une machine qui empêche toute flamme... Il ne veut pas se venger. Il veut que ça n'arrive plus jamais à personne. Bylkus garde le dernier paratonnerre. Il faut passer."]] } ] },
+  { t: 'Douze autour de la flamme', s: [
+    { k: 'talk', d: [['Maëlle', "Ce canyon a mille ans de plus que nos histoires. Les murs racontent comment le Grand Feu est né. Viens, aide-moi à lire."]] },
+    { k: 'find', n: 5, d: [['Maëlle', "La fresque est cassée. Il me manque cinq morceaux. Sans eux, je ne comprends que la moitié, et c'est toujours la mauvaise moitié."]] },
+    { k: 'talk', d: [['Maëlle', "Douze silhouettes autour d'une flamme. Les Anciens. Ils n'ont pas allumé le Grand Feu : ils se sont partagé son poids, pour qu'il ne déborde jamais."], ['Maëlle', "Et puis les humains ont oublié. Un seul gardien pour tout porter... Zarkane était seul."]] },
+    { k: 'beat', n: 9, d: [['Maëlle', "Les Éteigneurs veulent effacer la fresque. Tiens la position pendant que je recopie tout."]] },
+    { k: 'choice', d: [['Maëlle', "J'ai la copie. Si on raconte ça partout, les gens sauront que la cité a laissé Zarkane seul. Ils seront furieux. Ou on garde le secret, et tout le monde reste calme."]], o: [['Dire la vérité', 1, "La nouvelle court de village en village. On crie, on pleure. Mais pour la première fois, on prononce son nom sans cracher.", { flag: 'verite', money: 1500 }], ['Garder le secret', -1, "Maëlle plie la copie en quatre. « D'accord. » Elle ne te parle plus de la soirée.", { lantern2: 8 }]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "L'homme au marteau qui cassait les murs est encore là. Arrête-le."]], foe: 'Briseur Ocre' },
+    { k: 'boss', d: [['Maëlle', "Bramss a bâti cette arène de ses mains. Il dit qu'une chose solide se juge en tapant dessus. Il va donc te taper dessus."]] } ] },
+  { t: 'Là où il a grandi', s: [
+    { k: 'talk', d: [['Maëlle', "Pontebrume. La nouvelle. L'ancienne est sous l'eau, juste là. Zarkane a appris à marcher sur ces planches."], ['Maëlle', "Parle doucement, ici. Les gens l'ont aimé."]] },
+    { k: 'find', n: 4, d: [['Maëlle', "Une vieille dame m'a parlé de lettres qu'il écrivait enfant. Le marais les a rendues, éparpillées. Retrouve-les. Ce n'est pas pour nous. C'est pour elle."]] },
+    { k: 'choice', d: [['Vieille Odette', "Ses lettres... Il signait « Zak ». Il avait peur du noir, vous savez. C'est pour ça qu'il a voulu garder le feu."], ['Vieille Odette', "Gardez-en une. Ou laissez-les-moi toutes. Je suis vieille, je n'ai plus que ça."]], o: [['Tout lui laisser', 1, "Elle serre le paquet contre elle. « Si vous le voyez, dites-lui que la lampe du couloir est toujours allumée. »", { flag: 'lampe', potion3: 3 }], ['Garder une lettre', 0, "Tu glisses la plus courte dans ta veste. Quatre mots : « Je rentrerai, maman. »", { flag: 'lettre', lantern2: 6 }]] },
+    { k: 'beat', n: 9, d: [['Maëlle', "La brume s'épaissit. Elle vient d'ici, du vieux village noyé. Dégage les pontons, il faut qu'on passe."]] },
+    { k: 'catch', n: 3, d: [['Maëlle', "Les Échos du marais ont vu l'incendie. Certains en parlent encore, à leur manière. Gagne leur confiance."]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Une femme garde les ruines noyées. Elle porte le deuil et une lame. Je crois qu'elle aussi a tout perdu cette nuit-là."]], foe: 'Veuve Grise' },
+    { k: 'boss', d: [['Veuve Grise', "Il m'a tenu la main pendant que tout brûlait. Je le suivrai jusqu'au bout. Mais... va voir Baji. C'était son meilleur ami. Lui seul peut encore l'atteindre."]] } ] },
+  { t: 'La nuit de l\'incendie', s: [
+    { k: 'talk', d: [['Maëlle', "Baji t'a tout raconté, n'est-ce pas ? Cette nuit-là, Zarkane a demandé de l'aide au Conseil. Trois fois. Personne n'est venu."], ['Maëlle', "Ici, c'est la terre que le Grand Feu a traversée. Elle est encore chaude."]] },
+    { k: 'beat', n: 10, d: [['Maëlle', "Les forgerons sont encerclés par des Échos de lave. Ouvre-leur un passage."]] },
+    { k: 'find', n: 5, d: [['Maëlle', "Le registre du Conseil a brûlé ici, mais le métal garde l'empreinte des mots. Cherche cinq plaques gravées."]] },
+    { k: 'choice', d: [['Maëlle', "Les plaques donnent un nom : le conseiller Aldemar. C'est lui qui a ignoré les appels. Il vit toujours. Il est riche, respecté... et il offre beaucoup pour ces plaques."]], o: [['Publier son nom', 1, "Aldemar quitte la ville le soir même, sous les huées. Ça ne rend personne. Mais c'est juste.", { flag: 'justice', essence: 6 }], ['Lui vendre les plaques', -2, "Il compte les pièces sans te regarder. Maëlle, elle, te regarde. Longtemps.", { money: 9000 }]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Un Éteigneur a tout entendu. Il est furieux, et il n'a pas tort. Il t'attend près des coulées."]], foe: 'Capitaine Cendrelame' },
+    { k: 'catch', n: 3, d: [['Capitaine Cendrelame', "Tu veux l'arrêter ? Alors comprends-le d'abord. Le feu n'est pas bon ou mauvais. Il est lourd. Et nous l'avons laissé le porter."]] },
+    { k: 'boss', d: [['Maëlle', "Mkouz a la cicatrice de cette nuit sur tout le bras. Il ne veut pas de ta pitié. Il veut voir si tu brûles."]] } ] },
+  { t: 'La dernière flamme du nord', s: [
+    { k: 'talk', d: [['Maëlle', "Chaque feu éteint rallonge l'hiver. À Blanchefeu, il ne reste qu'une flamme pour trois cents personnes. Elles dorment par roulement."]] },
+    { k: 'catch', n: 3, d: [['Maëlle', "Des Échos perdus errent dans la neige. Ramènes-en quelques-uns. À plusieurs, on a moins froid. Ça vaut pour tout le monde."]] },
+    { k: 'find', n: 5, d: [['Maëlle', "Une caravane de bois s'est perdue dans le blizzard. Cherche ses cinq traîneaux."]] },
+    { k: 'choice', d: [['Maëlle', "Sans-Bruit, l'Éteigneuse du Bois-Murmure, est couchée dans un des traîneaux. Elle a de la fièvre. Le bois suffira à peine pour les villageois."]], o: [["L'installer près du feu", 2, "Un vieil homme lui donne sa place. Au matin, elle est partie, mais un plan de la citadelle est plié sur la couverture.", { flag: 'sansbruit', lantern3: 3 }], ['La laisser à la garde', -1, "Les gardes l'emmènent dans une pièce sans feu. Tu dors mal.", { money: 4000 }]] },
+    { k: 'beat', n: 11, d: [['Maëlle', "La flamme baisse. Quelque chose l'aspire de loin. Repousse les Échos d'ombre, vite."]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Là, sur la crête : c'est lui qui vole la chaleur. Un siphon relié à la citadelle."]], foe: 'Siphonneur Blanc' },
+    { k: 'boss', d: [['Maëlle', "La flamme tient. Mbouz la veille depuis six hivers sans dormir une nuit complète. Il te laissera passer si tu lui prouves qu'il peut enfin se reposer."]] } ] },
+  { t: 'La lanterne impossible', s: [
+    { k: 'talk', d: [['Maëlle', "Vexor forge une lanterne capable de traverser la brume de la citadelle. Il lui manque trois choses : du métal, du souffle, et une raison."]] },
+    { k: 'find', n: 6, d: [['Maëlle', "Le métal, d'abord. Du givrefer, six éclats. Il ne se trouve que là où la foudre a frappé la glace."]] },
+    { k: 'beat', n: 12, d: [['Maëlle', "Le souffle, maintenant. Les Échos des cimes ne le donnent qu'après un vrai combat. Beaucoup de vrais combats."]] },
+    { k: 'choice', d: [['Maëlle', "Et la raison... Vexor te demande pourquoi tu montes là-haut. Il dit que la lanterne prendra la forme de ta réponse."]], o: [['Pour ramener Zarkane', 2, "Le verre devient clair, presque doré. Vexor hoche la tête. « Elle tiendra. Elle ne sait pas faire autrement. »", { flag: 'ramener' }], ['Pour arrêter Zarkane', -1, "Le verre vire au rouge sombre, tranchant comme une lame. « Elle tiendra », dit Vexor. « Ne la lâche pas. »", { flag: 'arreter', up: 1 }], ['Pour sauver Lumivarn', 0, "Le verre prend la couleur du soir. « Classique », dit Vexor. « Mais solide. »", { lantern3: 4 }]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Les Éteigneurs savent pour la lanterne. Leur meilleure lame est montée la briser."]], foe: 'Lame-Blanche' },
+    { k: 'catch', n: 3, d: [['Lame-Blanche', "Cette lumière... elle ne fait pas mal aux yeux. C'est étrange. Passe. Je n'ai rien vu."]] },
+    { k: 'boss', d: [['Maëlle', "Vexor garde la lanterne sur lui pendant le combat. « Si tu la veux, viens la prendre. » Sympathique."]] } ] },
+  { t: 'La dernière porte', s: [
+    { k: 'talk', d: [['Maëlle', "La citadelle. On la voit enfin. Tous les éclairs volés tombent dedans, comme une pluie à l'envers."], ['Maëlle', "Je dois te dire quelque chose. J'étais apprentie au Conseil, il y a douze ans. C'est moi qui ai rangé ses lettres sans les ouvrir."]] },
+    { k: 'choice', d: [['Maëlle', "J'avais seize ans. On m'a dit « c'est le gardien, il exagère ». J'aurais dû les lire. J'aurais dû crier. Voilà. Maintenant tu sais pourquoi je raconte les histoires des autres."]], o: [['« Tu étais une enfant. »', 1, "Elle essuie son visage avec sa manche. « Merci. Ça ne change rien. Mais merci. »", { flag: 'maelle', potion3: 4 }], ['« Tu aurais dû me le dire. »', -1, "« Oui », dit-elle simplement. Elle marche un peu derrière toi, à partir de là.", { essence: 6 }]] },
+    { k: 'beat', n: 13, d: [['Maëlle', "L'orage rend les Échos enragés. Fraie-nous un chemin jusqu'aux piliers."]] },
+    { k: 'find', n: 6, d: [['Maëlle', "Six piliers alimentent la machine. Si tu les désactives, elle ralentira."]] },
+    { k: 'catch', n: 3, d: [['Maëlle', "La machine hoquette. Profites-en pour compléter ton équipe. C'est la dernière fois qu'on peut se préparer."]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Le bras droit de Zarkane. Il était aussi gardien, autrefois. Son ombre est plus grande que lui."]], foe: 'Commandeur Nihil' },
+    { k: 'boss', d: [['Commandeur Nihil', "Il ne dort plus. Il parle aux morts. Si tu peux... fais que ça s'arrête. D'une façon ou d'une autre."], ['Maëlle', "Tyrka garde la porte. Elle n'obéit à personne, même pas à lui. Elle veut juste savoir qui mérite d'entrer."]] } ] },
+  { t: 'Le gardien', s: [
+    { k: 'talk', d: [['Maëlle', "Nous y voilà. Les étoiles de la citadelle s'éteignent l'une après l'autre. La machine est presque pleine."]] },
+    { k: 'beat', n: 12, d: [['Maëlle', "Les jardins grouillent d'Échos d'ombre. Ce sont ses cauchemars, je crois. Ils ont pris forme."]] },
+    { k: 'find', n: 6, d: [['Maëlle', "Il y a six éclats du Grand Feu, éparpillés. Zarkane n'a pas pu les détruire. Je crois qu'une partie de lui n'a pas voulu."]] },
+    { k: 'duel', n: 1, d: [['Maëlle', "Quelqu'un bloque l'escalier. C'est... c'est lui ? Non. C'est son reflet."]], foe: 'Ombre de Zarkane' },
+    { k: 'choice', d: [['Ombre de Zarkane', "Il t'entendra, maintenant. Dis-moi : quand tu seras devant lui, que veux-tu lui dire ?"]], o: [['« Personne ne porte ça seul. »', 3, "L'ombre baisse la tête. Pendant une seconde, elle a le visage d'un enfant.", { flag: 'paix' }], ['« Tu vas répondre de tout. »', -3, "« Bien », souffle l'ombre. « Il attend ça depuis douze ans. »", { flag: 'chatiment' }], ['Ne rien dire', 0, "L'ombre sourit. « Lui non plus ne sait plus quoi dire. »", { lantern3: 5 }]] },
+    { k: 'boss', d: [['Maëlle', "Va. Je garderai la porte. Et cette fois, je répondrai à tous les appels."]] } ] },
+];
+export const ENDINGS = {
+  aube: ["L'aube partagée", "La machine s'arrête. Zarkane tombe à genoux, et tu t'assieds à côté de lui. « J'ai demandé de l'aide trois fois », dit-il. « La quatrième, c'était la bonne. » Douze Anciens se posent autour du Grand Feu et reprennent leur part. Plus personne ne le portera seul. À Pontebrume, dans un couloir, une lampe est toujours allumée."],
+  crepuscule: ["Le long crépuscule", "La machine s'arrête, et le Grand Feu respire à nouveau. Zarkane part sans un mot, sa capuche sur la tête. On dit qu'il marche encore, de village en village, et qu'il rallume les lampes éteintes, toujours la nuit, pour que personne ne le remercie."],
+  braise: ["Le prix de la braise", "La machine explose, et la citadelle avec elle. Zarkane ne s'enfuit pas. Le Grand Feu brûle plus haut que jamais et le peuple t'acclame. On te nomme gardien. Le soir, seul là-haut, tu sens son poids pour la première fois. Tu commences une lettre : « À l'aide. »"],
+};
+export const endingOf = axis => axis >= 6 ? 'aube' : axis <= -3 ? 'braise' : 'crepuscule';
+export const CHAPTER_END = ["Dr Boom éclate de rire, couvert de suie. La brume se déchire à l'est.", "Pixar retire sa capuche. « Zarkane gardait le Grand Feu. C'était le meilleur d'entre nous. »", "Waiizy regarde la mer. « J'ai vu le village brûler depuis cette plage. J'avais un bateau. Je n'ai pas bougé. »", "Bylkus pose son gant. « Trois. » Il sourit. « Tu es le premier à l'entendre. »", "Bramss passe la main sur une fissure de son arène. « Solide. Toi aussi. »", "Baji dénoue son masque. « Dis-lui que je suis désolé. Dis-lui que je suis encore là. »", "Mkouz te montre sa cicatrice. « J'ai tiré son fils du feu. Trop tard. Il ne me l'a jamais reproché. »", "Mbouz s'endort debout avant la fin de sa phrase. On le couvre.", "Vexor te tend la lanterne. Elle est tiède, comme une main.", "Tyrka ouvre la porte. « Il est tout en haut. Prends ton temps. Lui n'en a plus. »"];
+
+// ---------- quêtes annexes : [habitant, titre, type, nombre, demande, merci] ----------
+const SIDE = [
+  [['Berger Colin', 'Les herbes agitées', 'beat', 5, "Mes moutons refusent de sortir. Les Échos des hautes herbes sont trop nerveux. Tu peux en calmer cinq ?", "Ils broutent déjà ! Enfin, surtout mes salades, mais ils broutent."], ['Petite Noé', 'Mon premier carnet', 'catch', 2, "Je dessine tous les Échos du monde ! J'en ai zéro. Tu m'en montres deux ?", "Celui-là a l'air gentil. Celui-là a l'air d'avoir mangé ma gomme."], ['Mamie Roselyne', 'Les boutons perdus', 'find', 3, "Mon gilet a perdu trois boutons en forme d'étoile. Je sais, c'est ridicule. C'était un cadeau.", "Oh. Oh, tu les as tous. Viens, j'ai fait une soupe."], ['Facteur Ulysse', 'Le courrier en retard', 'beat', 8, "Je livre à pied depuis la brume. Dégage-moi la route et je te donne ma prime.", "Cent douze lettres de retard. J'attaque !"]],
+  [['Bûcheronne Ida', 'Pas ce chêne-là', 'beat', 7, "Je dois marquer les arbres à garder, pas à couper. Mais on me mord. Un peu d'aide ?", "Trois cents ans, celui-là. Il nous enterrera tous, et tant mieux."], ['Apiculteur Jonas', 'Le miel de minuit', 'find', 4, "Mes ruches se sont envolées. Littéralement. Cherche quatre rayons tombés.", "Du miel d'ombre. Goûte. Non ? Tant pis, j'en ai deux fois plus."], ['Sœur Blanche', 'Les voix douces', 'catch', 3, "Les Échos du bois chantent faux, ces temps-ci. Apprivoises-en trois, je leur apprendrai.", "Écoute-les ! C'est affreux. C'est merveilleux."], ['Chasseur Abel', 'Ranger son arc', 'beat', 10, "J'ai promis à ma fille d'arrêter la chasse. Mais le bois doit rester sûr. Prends le relais ?", "Elle a accroché mon arc au mur, avec des fleurs dedans."]],
+  [['Pêcheuse Soizic', 'Filets troués', 'beat', 8, "Ils mordent, mais pas à l'hameçon : au filet ! Calme-les, qu'on mange ce soir.", "Douze sardines et une botte. C'est un début."], ['Collectionneur Basile', 'Sept couleurs de nacre', 'find', 4, "Il me manque quatre coquillages pour finir l'œuvre de ma vie. C'est un cadre photo.", "Le voilà, fini. Je n'ai plus qu'à trouver une photo."], ['Enfant du phare', 'Un ami pour la nuit', 'catch', 3, "Papa garde le phare et moi je garde papa. On aimerait bien de la compagnie.", "On les a mis en rond autour de la lampe. Personne n'a plus peur."], ['Capitaine Ardent', 'Le bateau têtu', 'find', 5, "Mon bateau ne coule pas, il boude. Il lui faut cinq planches neuves.", "Il flotte ! Ne le regarde pas trop, il est timide."]],
+  [['Fermier Anatole', 'La moisson électrique', 'beat', 8, "Mon blé me met des coups de jus. Tu veux bien discuter avec les responsables ?", "J'ai fait du pain. Il est un peu... vivant."], ['Inventrice Lise', 'Le cerf-volant', 'find', 4, "J'étudie la foudre avec un cerf-volant. Il est en quatre morceaux. Moi aussi, presque.", "Cette fois, j'ai mis une ficelle plus longue. Et un testament."], ['Gardien Tobie', 'Éclairer la route', 'catch', 3, "Trois Échos lumineux suffiraient pour que les voyageurs arrivent entiers.", "On dirait une rivière d'étoiles. Les gens font un détour exprès."], ['Musicienne Oriane', 'Le bon rythme', 'beat', 12, "Je compose au rythme des combats. Il me manque le refrain. Bats-toi, j'écoute.", "Poum, tac, aïe. C'est parfait."]],
+  [['Archéologue Maud', 'Poussière et patience', 'find', 5, "Cinq tessons et je reconstitue un vase vieux de mille ans. Ou un très vieux pot de chambre.", "C'était un pot de chambre. Je suis ravie."], ['Guide Ismaël', 'Le pont suspendu', 'beat', 9, "Ils ont fait leur nid sur mon pont. Je suis attaché à eux, mais surtout à ma vie.", "Premier voyageur depuis un mois ! Il a vomi. C'est normal."], ['Potier Silas', "L'argile parfaite", 'find', 4, "La bonne argile se cache là où le soleil ne va pas. Quatre mottes, s'il te plaît.", "Tiens, un bol. Il penche. Comme ça, tu penseras à moi."], ['Petite Yara', "L'écho de l'écho", 'catch', 4, "Si je crie, le canyon répond. Mais il ne joue pas avec moi. Trouve-moi quelqu'un qui joue !", "On a fait une partie de cache-cache. J'en cherche encore un."]],
+  [['Passeur Gaspard', 'Traversée calme', 'beat', 9, "On tape sous ma barque la nuit. Trois petits coups. Je n'aime pas être poli avec ça.", "Plus un bruit. Maintenant, c'est ça qui m'inquiète."], ['Herboriste Selma', 'Infusion du soir', 'find', 5, "Cinq racines de mirelune contre les mauvais rêves. Tout le village en a besoin.", "Bois. Tu rêveras d'un chat. Tout le monde rêve du même chat."], ['Fossoyeur Luc', 'Une lanterne par nom', 'find', 6, "J'ai une lampe pour chaque nom du vieux village. Le vent m'en a pris six.", "Quatre-vingt-trois. Elles y sont toutes. Merci pour eux."], ['Fillette Mina', 'Le crapaud prince', 'catch', 4, "L'un d'eux est un prince, c'est sûr. Attrape-les, je m'occupe des bisous.", "Aucun prince. Mais j'ai quatre meilleurs amis."]],
+  [['Forgeronne Brune', 'Le marteau froid', 'beat', 10, "Ma forge s'est éteinte, et des Échos dorment dedans. Réveille-les ailleurs.", "Elle ronronne à nouveau. La forge. Enfin, eux aussi."], ['Mineur Osmond', 'Lampes de fond', 'find', 5, "Cinq camarades ont laissé leur lampe en fuyant. Ils disent que ça porte malheur.", "Chacun a repris la sienne. Personne n'a parlé. C'était bien."], ['Cuisinière Perle', 'Piment de lave', 'find', 4, "Ma recette demande quatre piments de lave. Et un extincteur. J'ai l'extincteur.", "Goûte ! ... Respire. Voilà. Encore ?"], ['Vétéran Hector', 'Encore un tour', 'beat', 14, "J'étais le meilleur, autrefois. Mes genoux disent non. Montre-moi que l'art se perd pas.", "Magnifique. Mes genoux t'applaudissent."]],
+  [['Trappeuse Inga', 'Traces fraîches', 'beat', 11, "Quelque chose tourne autour du village. Beaucoup de quelque chose.", "Ils ne chassaient pas. Ils avaient froid. On leur a laissé la grange."], ['Conteur Ivar', "Les mots gelés", 'find', 5, "Il fait si froid que mes histoires gèlent en l'air. Cinq sont tombées dehors.", "« Il était une fois... » Ah, celle-là ! Je la cherchais depuis l'hiver dernier."], ['Tricoteuse Elsa', "L'écharpe collective", 'find', 6, "Une écharpe pour tout le village. Il me manque six pelotes et un peu de bon sens.", "Deux kilomètres de long. Viens, il reste un bout."], ['Orphelin Nils', 'Une grande famille', 'catch', 4, "On m'a dit qu'une famille, ça se choisit. Alors j'en choisis une avec des poils.", "On dort en tas. C'est la meilleure nuit de ma vie."]],
+  [['Alpiniste Greta', 'Le sommet tranquille', 'beat', 12, "J'ai planté onze drapeaux. Ils en ont mangé onze. Aide-moi pour le douzième.", "Il tient ! Oh. Non. Il ne tient plus. Mais quelle vue."], ['Horlogère Nell', 'Temps suspendu', 'find', 5, "Ma grande horloge a gelé à minuit moins une. Il me faut cinq rouages.", "Dong. Minuit. Enfin. J'attendais d'aller me coucher depuis mars."], ['Ermite Sven', 'Le silence, enfin', 'beat', 15, "Je suis venu ici pour le calme. LE CALME. Tu vois ?", "... ... ... Merci."], ['Sculptrice Anouk', 'Modèles vivants', 'catch', 4, "Je sculpte la glace, mais mes modèles bougent. Trouve-m'en qui posent.", "Celui-ci pose très bien. Il dort, en fait."]],
+  [['Veilleur Edmond', 'Ne pas fermer l\'œil', 'beat', 13, "Trois nuits que je tiens la porte du village. Une heure de sommeil, c'est tout ce que je demande.", "J'ai dormi onze heures. Le village est toujours là. Incroyable."], ['Chercheuse Alma', 'Mesurer la foudre', 'find', 6, "Six capteurs sont tombés. Ils sont chers. Moi, je suis remplaçable, m'a dit mon patron.", "Les mesures sont folles : l'orage a un cœur qui bat."], ['Barde Lucien', 'La ballade du tonnerre', 'catch', 4, "Il me faut quatre chanteurs qui n'ont pas peur du tonnerre.", "Le public a pleuré. De peur, surtout. Mais il a pleuré."], ['Jeune Milo', "Comme un grand", 'beat', 16, "Un jour, je serai dresseur. Montre-moi comment on fait, je prends des notes.", "Page un : « Ne jamais abandonner. » Page deux : « Manger avant. »"]],
+  [['Astronome Io', 'Les étoiles comptées', 'find', 6, "Il manque six étoiles à mon registre. Elles sont tombées dans le jardin. Oui, je sais.", "Mille deux cent quatre. Le compte est bon. Je peux dormir."], ['Gardien repenti', 'Ce qui reste', 'beat', 16, "J'ai éteint cent lampes pour lui. Aide-moi à en protéger une.", "Elle brûle encore. Ça ne répare rien. Mais elle brûle."], ['Servante Lou', 'Le bal des ombres', 'catch', 5, "Avant, on dansait ici. Ramène-moi cinq cavaliers, peu importe le nombre de pattes.", "Un, deux, trois, un, deux, aïe, trois."], ['Jardinier Clovis', 'La rose de minuit', 'find', 5, "Elle ne fleurit que si cinq lucioles la regardent. Elle est comme ça.", "La voilà. Chut. Elle est susceptible."]],
+  [['Plongeuse Nérée', 'Sous les nénuphars', 'find', 4, "La bibliothèque du vieux village a flotté jusqu'ici. Sauve quatre livres.", "Ils sèchent. Chapitre trois est un poisson, maintenant."], ['Grenouilleur Théo', 'Chorale du soir', 'catch', 3, "Il manque trois voix à ma chorale. Le « coâ » est facultatif.", "Applaudissements ! Personne n'est venu, mais applaudissements !"], ['Passeuse Lyne', "L'eau trouble", 'beat', 8, "L'eau bout de colère. Calme ceux du fond.", "On voit le fond. Il y a une maison. Il y a de la lumière dedans."], ['Vieux Marin', 'Une dernière ancre', 'find', 5, "J'ai jeté cinq ancres dans ma vie. J'aimerais les revoir avant de partir.", "Elles sont plus petites que dans mes souvenirs. Comme tout."]],
+  [['Mécano Rita', 'Pièces détachées', 'find', 5, "Je répare un Écho-machine. Il lui manque cinq boulons. Ou une âme. Je commence par les boulons.", "Il a cligné des yeux ! Tu as vu ? IL A CLIGNÉ DES YEUX !"], ['Unité 7', 'Erreur de calcul', 'beat', 9, "Bip. Neuf unités hostiles détectées. Cette unité a... peur. Cette unité ignore ce que c'est.", "Bip. Peur : effacée. Nouveau fichier : ami."], ['Ferrailleur Gus', 'Or ou laiton', 'find', 4, "Tout ce qui brille n'est pas or. Mais ramène quand même, on verra.", "Laiton, laiton, laiton... et une cuillère. J'adore cette cuillère."], ['Ingénieure Zoé', 'Machines en liberté', 'catch', 3, "On les a construites puis oubliées. Offre-leur une lanterne, pas un placard.", "Elle a mis une fleur sur son moteur. Toute seule."]],
+  [['Jardinière Fleur', 'Racines en l\'air', 'find', 5, "Les jardins flottent, les graines aussi. Attrapes-en cinq avant le vent.", "Dans dix ans, ici, il y aura de l'ombre. Reviens voir."], ['Peintre Hugo', 'Le rose exact', 'find', 4, "J'ai peint ce cerisier trois cents fois. Il me manque quatre pigments.", "C'est ça. C'est exactement ça. ... Je recommence demain."], ['Nuagier Paul', 'Troupeau céleste', 'catch', 4, "Je garde les nuages. Ils sont gentils, mais il me faudrait des chiens. Ou ce que tu as.", "Ils ont rassemblé un orage. Un tout petit. Je l'ai gardé."], ['Dame Églantine', 'Thé dérangé', 'beat', 11, "On ne peut plus prendre le thé sans qu'un Écho plonge dans la théière.", "Silence. Porcelaine. Biscuit. La civilisation."]],
+  [['Souffleur Karim', 'Sable chantant', 'find', 6, "Le verre garde les sons. Il me faut six éclats qui chantent juste.", "Écoute : c'est la voix de ma mère. Elle me dit de me couvrir."], ['Nomade Safia', 'Étoiles de route', 'beat', 13, "Ma caravane suit les étoiles. Des Échos suivent ma caravane.", "Nous partons ce soir. Il y a une place, si un jour tu es fatigué."], ['Opticien Rémi', 'Voir double', 'catch', 4, "Je crois voir des Échos à deux têtes. C'est eux, ou mes lunettes ?", "Une seule tête chacun. C'était les lunettes."], ['Chamelier Idir', "L'oasis disparue", 'find', 5, "L'oasis bouge. Cinq bornes la retenaient. Retrouve-les.", "Elle est revenue. Elle fait semblant de rien."]],
+  [['Lampiste Oona', 'Dernière lampe', 'beat', 15, "Si ma lampe s'éteint, plus personne ne remonte. Tiens le noir à distance.", "Elle brûle. Alors on existe encore."], ['Cartographe Vern', 'Le fond du fond', 'find', 6, "Six balises et ma carte sera finie. J'y travaille depuis trente ans.", "Fini. ... Et maintenant, je fais quoi ?"], ['Voix sans visage', 'Ce qui brille en bas', 'catch', 5, "N'aie pas peur. Montre-moi la surface, à travers leurs yeux.", "Alors c'est ça, le vent. Merci."], ['Scaphandrier Elio', 'Remonter', 'find', 5, "J'ai cinq bouteilles d'air perdues, et un ami qui attend en bas.", "On remonte. Tous les deux. À la surface, c'est moi qui paie."]],
+];
+export const QUESTS = [];
+SIDE.forEach((l, r) => {
+  const t = r < 2 ? 'lantern' : [3, 4, 5, 6, 11, 12].includes(r) || r === 2 ? 'lantern2' : 'lantern3', po = t === 'lantern' ? 'potion' : t === 'lantern2' ? 'potion2' : 'potion3', lv = REGIONS[r].lv;
+  l.forEach(([who, title, kind, n, text, thanks], i) => QUESTS.push({ id: `${r}s${i}`, r, i, who, kind, n, title, text, thanks, reward: { money: 120 + lv * 26 + n * 12, ...[{ [t]: 4 }, { [po]: 4 }, { essence: 3 + Math.floor(lv / 20) }, { [t]: 3, essence: 3 + Math.floor(lv / 15) }][i] } }));
+  if (REGIONS[r].a !== null) QUESTS.push({ id: `${r}c`, r, i: 4, who: 'Ermite Théobald', kind: 'ancient', n: 3, title: `L'Ancien de ${REGIONS[r].name}`, text: `Un Ancien dort ici : ${SPECIES[ANCIENT_BASE + REGIONS[r].a].name}. Trouve trois fragments lumineux${r <= LAST ? ', bats le boss de la zone' : ''}, puis présente-toi à l'autel.`, thanks: "Il t'a regardé dans les yeux. Il ne fait jamais ça.", reward: { lantern3: 2, essence: 8 } });
+});
+// ---------- rencontres ----------
+export const ROAMERS = ['Éteigneur en maraude', 'Bandit des sentiers', 'Duelliste errante', 'Dresseur jaloux', 'Brigande masquée', 'Ancien champion'];
+export const ROAM_SAY = ["Halte ! Cette route a un péage. Il se paie en coups.", "Jolis Échos. Ils seraient mieux chez moi.", "Enfin quelqu'un à ma taille ! En garde !", "Tu me marches sur l'ombre. On règle ça maintenant.", "Zarkane offre une prime pour toi. Rien de personnel.", "Un petit combat ? Je ne demande pas, en fait."];
+export const GIFT_SAY = [['Voyageuse au sac trop plein', "J'ai trop marché et trop ramassé. Tiens, prends ça, mon dos te remercie."], ['Vieux monsieur pressé', "Je n'en aurai plus besoin là où je vais. Chez ma sœur. Elle a déjà tout."], ['Petite marchande', "C'est gratuit aujourd'hui ! Demain aussi, mais ne le dis pas."], ['Pèlerin silencieux', "Il te tend un paquet, s'incline, et repart sans un mot."]];
+export const PACTS = [
+  { who: 'Mage aux sept bagues', d: "Je vois ton équipe. Ordinaire. Je peux brasser ses étoiles. Un de tes Échos deviendra peut-être un géant... ou un souvenir. Tu joues ?", o: [['Accepter le pacte', 'gamble', -1], ["Refuser poliment", 'none', 1]] },
+  { who: 'Dame du carrefour', d: "L'un de tes compagnons rêve d'une autre vie. Laisse-moi le transformer. Je ne sais pas en quoi. Lui non plus.", o: [['Le laisser changer', 'swap', 0], ['Le garder tel quel', 'none', 1]] },
+  { who: 'Forgeron des âmes', d: "Donne-moi un peu de la force du plus vaillant. Je la partagerai entre les autres. Ou bien donne-moi de l'or, et personne ne souffre.", o: [['Partager la force', 'share', 1], ["Payer en éclats", 'pay', 0], ['Passer son chemin', 'none', 0]] },
+  { who: 'Éteigneur blessé', d: "Mes amis m'ont laissé là. Je connais un secret de Zarkane : il rend les Échos plus forts, mais il laisse une trace. Tu me soignes, ou tu prends le secret ?", o: [['Le soigner sans rien demander', 'kind', 2], ['Exiger le secret', 'dark', -2]] },
+];
+export const EVENTS = [
+  { id: 'xp', name: "Nuit d'étincelles", text: 'Expérience x2 pour tout le monde !', mus: 1 }, { id: 'rare', name: 'Migration rare', text: 'Les Échos rares et épiques sont trois fois plus fréquents !', mus: 1 }, { id: 'money', name: "Pluie d'éclats", text: 'Les combats rapportent deux fois plus d\'éclats !', mus: 1 }, { id: 'lamp', name: 'Lune des liens', text: 'Apprivoiser est bien plus facile !', mus: 1 },
+];
+export const STATUES = [{ id: 'atk', name: 'Statue du Loup', text: '+20 % de dégâts pendant 15 minutes' }, { id: 'def', name: 'Statue du Bélier', text: '-20 % de dégâts reçus pendant 15 minutes' }, { id: 'luck', name: 'Statue de la Chouette', text: '+35 % de chances d\'apprivoiser et +50 % d\'expérience pendant 15 minutes' }];
