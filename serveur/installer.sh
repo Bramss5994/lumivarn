@@ -3,7 +3,7 @@
 set -euo pipefail; [ "$(id -u)" = 0 ] || { echo "Lance cette commande en root (sudo)."; exit 1; }
 apt-get update -qq; apt-get install -y -qq curl git ca-certificates xz-utils >/dev/null; A=$(uname -m); case $A in x86_64) A=x64;; aarch64) A=arm64;; *) echo "Processeur non géré : $A"; exit 1;; esac
 V=$(curl -fsSL https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt | grep "linux-$A.tar.xz"); F=${V##* }; cd /tmp; curl -fsSLO "https://nodejs.org/dist/latest-v24.x/$F"; echo "$V" | sha256sum -c - >/dev/null; mkdir -p /opt/lumivarn/moteur; tar xJf "$F" -C /opt/lumivarn/moteur --strip-components=1; rm "$F"
-[ -d /opt/lumivarn/source ] && git -C /opt/lumivarn/source pull -q || git clone -q --depth 1 https://github.com/Bramss5994/lumivarn /opt/lumivarn/source
+[ -d /opt/lumivarn/source ] && git -c safe.directory=/opt/lumivarn/source -C /opt/lumivarn/source pull -q || git clone -q --depth 1 https://github.com/Bramss5994/lumivarn /opt/lumivarn/source
 id lumivarn >/dev/null 2>&1 || useradd --system --home /opt/lumivarn --shell /usr/sbin/nologin lumivarn; chown -R lumivarn: /opt/lumivarn
 cat > /etc/systemd/system/lumivarn.service <<S
 [Unit]

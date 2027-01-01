@@ -46,4 +46,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo bash serveur/installer.sh && curl -fsS http://localhost:7777/maj.json && systemctl is-active lumivarn
-      - run: sudo pkill -9 -f 'node server.js'; sleep 9; curl -fsS http://localhost:7777/maj.json; sudo systemctl stop lumivarn; sudo bash serveur/installer.sh | grep code=; sudo journalctl -u lumivarn --no-pager | tail -20
+      - run: sudo pkill -9 -u lumivarn -f 'server[.]js'; sleep 9; curl -fsS http://localhost:7777/maj.json; sudo systemctl stop lumivarn; sudo bash serveur/installer.sh | grep code=; sudo journalctl -u lumivarn --no-pager | tail -20
