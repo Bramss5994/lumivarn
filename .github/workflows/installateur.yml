@@ -1,6 +1,6 @@
 name: Installateur
 on:
-  push: { branches: [main], paths: [manifeste.json, 'installeur/**', .github/workflows/installateur.yml] }
+  push: { branches: [main], paths: [manifeste.json, 'tests/**', 'installeur/**', .github/workflows/installateur.yml] }
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: installateur, cancel-in-progress: true }
