@@ -1,5 +1,5 @@
 {
-"version": "2.0.0",
+"version": "2.0.1",
 "files": {
 "assets/b.json": "eba17730796bc33071c22b661756e7d409b1be97c435ea6cc0292a10f9765038",
 "assets/b/0.webp": "a7b5db12e4c60cc5b25fd14773e345fef0cfd0cda38f977111dcaa19049f910f",
@@ -976,7 +976,7 @@
 "net.js": "3b7b19e84bc3dea89e9daf7fa12b9d971e62ded11ee928ab623a9b22075d0fed",
 "package.json": "3af5262f48c74e36f7206659d13ae545956c47c134f357f16e1b2e225493e1d7",
 "parties.js": "b87ff288a9439c4d240e00773d47bf094cdb336c201af1b485496130e0cd4f91",
-"server.js": "3cc35a7c69958f3f9038bf2ae9cb5fe71758bdb4ff8d92115dfe48f20ee22b18",
+"server.js": "c04a3c7bb35e638c605c6a9cd5528bfc583773beedd8632c4bdfac12027ab9c1",
 "shared/battle.js": "d31979c6f3de25f6235648fea1cb3b4bd92b6ef9a89d0687e398a9e12b2d8683",
 "shared/data.js": "b8c2621906b2b8e12aa5998b862c9479517fdb7ba602a915b4e2b2331346e4a2",
 "shared/interieurs.js": "fe925d2a62c3c68c5a30ac26092ddb5ca9767c6304568be32f861b2a0ce17d7c",
