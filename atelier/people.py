@@ -90,6 +90,7 @@ BOSS = {
  'Korrax': B(hair='#ff6a5a', skin='#e0a880', coat='#1f9a9a', trim='#ffd0a0', metal='#ff8a7a', cape='#0f6a7a', x='helm pads cape', eye='#22c4c4', mad=1, big=1.18), 'Mycéa': B(fem=1, hair='#8a5ae0', skin='#e6b087', coat='#5a3a6a', trim='#7affd0', hood='#c83a5a', style=1, x='hat coat scarf bag', eye='#3ad0a0'), 'Ashkaran': B(hair='#ffd86a', skin='#77502f', coat='#4a1f2a', trim='#ffb03a', cape='#c8381e', metal='#ffc63a', style=1, x='crown cape robe pads', eye='#ff8a1e', staff='#ffb03a', mad=1, big=1.12),
  'Éteigneur': B(hair='#8a8a9a', skin='#d8b090', coat='#6a6a7c', hood='#565668', trim='#3a3a4a', cape='#48485a', x='hood mask cape', eye='#8a8aa8'), 'Maëlle': B(fem=1, hair='#f0d0a0', skin='#f8d2ac', coat='#8a4a8a', trim='#ffd86a', style=1, x='robe scarf', eye='#8a5ac0', staff='#ffd86a'),
  'Marchand': B(hair='#8a5530', skin='#e6b087', coat='#e0913a', trim='#3f7a5a', hood='#3f5a4a', x='hat bag coat', eye='#5a8a3a'), 'Soigneuse': B(fem=1, hair='#ff9ab0', skin='#fbd6b0', coat='#f4fbf4', trim='#3fb8a4', style=2, x='coat scarf', eye='#3fa890'),
+ 'Professeur': B(hair='#dfe3ee', skin='#e6b087', coat='#f2e8d4', trim='#2f9a8a', pants='#5a4a5e', x='coat beard bag goggles', eye='#3a8ac0'),
 }
 PAL = lambda st: dict(fem=int(st in (1, 2)), hair=BASE, skin=BASE, coat=BASE, trim=BASE, pants=BASE, style=st, x='bag scarf', cus=1, eye='#4a80c8')
 if __name__ == '__main__':

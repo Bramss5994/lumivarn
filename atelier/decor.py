@@ -67,7 +67,7 @@ def blossom(s, b, v):
 ROOF = {'heal': '#3fb8a4', 'shop': '#ee9436', 'circle': '#6a4ac0', 'market': '#3d7ad8', 'house': '#cc5a42', 'hall': '#b8426a'}
 def house(s, kind, w, h, cold=0):
     """w x h cases ; 1 unité = 1 case. Base du mur avant à z = 0."""
-    W = w / 2 - .12; D = h * .3; zc = -D; H = 1.75 if kind != 'circle' else 2.5; wl = {'heal': '#fff3de', 'shop': '#ffeccb', 'circle': '#d8d0f0', 'market': '#f6eede', 'house': '#f6e4c6', 'hall': '#f4dce0', 'atelier': '#ecd8c4'}[kind]; wd = M('#8a5a3a', '#6a4028', PLANK, 4); st = M('#a8a0b8', '#7a7290', BRICK, 3.2); rc = ROOF[kind]; rf = M(rc, dark(rc, .42), TILE, 3.4)
+    W = w / 2 - .12; D = h * .3; zc = -D; H = 1.75 if kind != 'circle' else 2.5; wl = {'heal': '#fff3de', 'shop': '#ffeccb', 'circle': '#d8d0f0', 'market': '#f6eede', 'house': '#f6e4c6', 'hall': '#f4dce0', 'atelier': '#ecd8c4', 'labo': '#e4eef6'}[kind]; wd = M('#8a5a3a', '#6a4028', PLANK, 4); st = M('#a8a0b8', '#7a7290', BRICK, 3.2); rc = ROOF[kind]; rf = M(rc, dark(rc, .42), TILE, 3.4)
     s.group(); s.box((0, H / 2, zc), (W, H / 2, D - .08), M(wl, emi=.5), .03); s.group(); s.box((0, .16, zc), (W + .06, .17, D - .02), st, .03)
     [s.group().box((x, H / 2, .0 - .06), (.065, H / 2, .065), wd, .02) for x in (-W, W)]; s.group(); s.box((0, H * .66 if kind == 'circle' else .78, -.06), (W, .05, .05), wd, .015)
     if kind != 'circle':
@@ -88,6 +88,7 @@ def house(s, kind, w, h, cold=0):
         if kind == 'heal': s.group(); s.ball(q + V(-.075, .05, 0), .1, '#ff6b80'); s.ball(q + V(.075, .05, 0), .1, '#ff6b80', .03); s.cone(q + V(0, .0, 0), q + V(0, -.16, 0), .12, .012, '#ff6b80', .05)
         if kind == 'shop': s.group(); s.box(q + V(0, -.04, 0), (.14, .11, .04), M('#b5703c'), .03); s.ring(q + V(0, .08, 0), .075, .018, '#7a4a28', (0, 0, 1)); s.ball(q + V(0, -.03, .05), .03, '#ffc94a')
         if kind == 'market': s.group(); s.cone(q + V(0, -.16, 0), q + V(0, .16, 0), .018, .018, '#6a4028'); s.cone(q + V(-.16, .11, 0), q + V(.16, .11, 0), .016, .016, '#6a4028'); [s.group().ell(q + V(.16 * z, -.04, .02), (.085, .04, .05), M('#ffc94a', gloss=1)) for z in (1, -1)]
+        if kind == 'labo': s.group(); s.cone(q + V(0, -.16, .02), q + V(0, .03, .02), .15, .05, M('#7affd8', '#3a9cff', GRADY, gloss=1, emi=.4)); s.cyl(q + V(0, .1, .02), .045, .08, '#ffffff'); s.group(); s.ball(q + V(.02, -.09, .1), .03, '#ffffff')
         if kind == 'atelier': gear(s, q + V(0, -.01, .02), .19, M('#8a7a98', gloss=.8), d)
         if kind in ('circle', 'hall'): flame(s, q + V(0, -.16, .02), .34, .09)
     [fluff(s, (x, .1, .12), .13, .08, 10, M('#4fa850' if not cold else '#8ab8c0', '#8fd870' if not cold else '#ffffff', PATCH, 9), 3, .04, (1.2, .8, .7)) for x in (-W - .02, W + .02)]

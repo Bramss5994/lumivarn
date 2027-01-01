@@ -14,6 +14,8 @@ Le menu de lancement permet de continuer, de charger, de copier, d'effacer, d'ex
 
 ## Graphismes
 
+Le jeu se joue au clavier, à la souris ou à la manette (PlayStation et Xbox, USB ou Bluetooth).
+
 Quatre réglages : Rapide, Équilibrée, Belle et Ultra. Ultra est prévu pour une carte graphique de 4 Go. L'agrandissement AMD FSR 1 est intégré et marche sur toutes les cartes (voir `LICENCES.md`). Chaque effet se règle aussi un par un dans Options.
 
 ## Publier une mise à jour
