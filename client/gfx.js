@@ -72,7 +72,7 @@ export const PRESETS = {
   belle: { nom: 'Belle', info: '3 Go de mémoire vidéo', hd: 1, scale: 1, fsr: 0, post: 1, bloom: 1, dof: .5, rays: 1, ombres: 1, reflets: 1, parts: 1, fps: 0 },
   ultra: { nom: 'Ultra', info: '4 Go de mémoire vidéo', hd: 1, scale: 1.5, fsr: 0, post: 1, bloom: 1, dof: .8, rays: 1, ombres: 1, reflets: 1, parts: 1.5, fps: 0 },
 };
-const COMMON = { jour: 1, secousses: 1, flashs: 1, zoom: 1, ui: 1, vib: 1, plein: 1, fpsVu: 0, lum: 1 };
+const COMMON = { hd2d: 1, jour: 1, secousses: 1, flashs: 1, zoom: 1, ui: 1, vib: 1, plein: 1, fpsVu: 0, lum: 1 };
 export const Q = { mode: '', ...COMMON }; const KEY = 'lumi-images';
 export function setPreset(k) { const { nom, info, ...v } = PRESETS[k]; Object.assign(Q, v, { mode: k }); saveQ(); }
 export function saveQ() { try { localStorage.setItem(KEY, JSON.stringify(Q)); } catch { } }

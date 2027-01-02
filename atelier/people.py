@@ -22,14 +22,38 @@ class Loupe:
     def eye(o, c, r, *z, **w): o.s.eye(o.q(c), r * o.k, *z, **w); return o
     def tube(o, pts, rs, m, n=9, k=.04): return o.s.tube([o.q(x) for x in pts], [x * o.k for x in rs], m, n, k * o.k)
 HK = .7 # taille de la tête par rapport à l'ancien modèle
+FOULEE = .27
+def pas(ph, z):
+    """Position, hauteur et inclinaison du pied dans le cycle : appui (0 à .5) puis passage vers l'avant (.5 à 1)."""
+    u = (ph / (2 * math.pi) + (0 if z > 0 else .5)) % 1
+    if u < .5: k = u * 2; return FOULEE * (1 - 2 * k), .045 * max(0, k - .6) / .4, .22 * max(0, 1 - k * 5) - .5 * max(0, k - .6) / .4
+    k = (u - .5) * 2; e = k * k * (3 - 2 * k); return FOULEE * (2 * e - 1), .045 * (1 - k) + .12 * math.sin(math.pi * k), -.75 * (1 - k) ** 1.5 + .22 * k ** 3
 def man(s, L, ph=0):
+    homme(s, L, ph); compact(s, assis=ph == 'sit')
+def compact(s, K=.76, T=1.5, Y=1.185, assis=False):
+    """Silhouette ramassée des jeux sur console portable : grande tête lisible, corps court, pieds nets."""
+    from evo import echelle; Y -= .36 * assis; c = np.array([0., Y, 0.]); dy = np.array([0., Y * (1 - K), 0.])
+    for i, p in enumerate(s.p):
+        p = np.array(p, float)
+        if p[33] > Y + .035 and abs(p[34]) < .3: echelle(p, c, T); p[8:11] -= dy; p[32:35] -= dy; (p[0] in (0, 7)) and p.__setitem__(slice(11, 14), p[11:14] - dy); (p[0] == 7) and p.__setitem__(slice(14, 17), p[14:17] - dy)
+        else:
+            pied = p[33] < .1; p[9] *= K if not pied else 1; p[33] *= K if not pied else 1
+            if p[0] in (0, 7): p[12] *= K
+            if p[0] == 7: p[15] *= K
+            if pied or p[33] < .25: # bottes un peu plus larges
+                if p[0] in (1, 3): p[14:17] *= 1.15; p[35] *= 1.15
+                if p[0] == 0: p[14:16] *= 1.15; p[35] *= 1.15
+        s.p[i] = list(p)
+def homme(s, L, ph=0):
     """Dresseur vu de face = +x, proportions d'adulte. ph : phase de marche (radians) ou None."""
-    sit = ph == 'sit'; ph = None if sit else ph; w = 0 if ph is None else 1; sw = math.sin(ph or 0) * w; bob = (abs(math.cos(ph or 0)) * .024 - .012) * w; X = L.get('x', ''); cus = L.get('cus'); tag = lambda n: setattr(s, 'tag', n if cus else 0)
+    sit = ph == 'sit'; ph = None if sit else ph; w = 0 if ph is None else 1; sw = pas(ph, 1)[0] / FOULEE if w else 0; bob = (.006 - .034 * abs(sw)) * w; X = L.get('x', ''); cus = L.get('cus'); tag = lambda n: setattr(s, 'tag', n if cus else 0)
     hair, skin, coat, trim, pant = (L[q] for q in ('hair', 'skin', 'coat', 'trim', 'pants')); bt = L.get('boots', '#4a3540'); big = L.get('big', 1.); fem = L.get('fem', 0); y0 = (-.36 if sit else 0) + bob; long = 'coat' in X or 'robe' in X; sh_ = (.168 if not fem else .142) * big; ch = (.118 if not fem else .1) * big; wa = (.1 if not fem else .078) * big; hp = (.105 if not fem else .112) * big; ink = lambda c, t=.3: dark(c, t) if not cus else c
-    for z in (1, -1): # jambes : hanche, genou, cheville, botte
-        a = sw * z; lift = max(0, math.cos((ph or 0)) * -z) * w * .1; hip = V(0, .72 + y0, .062 * z * big); ft = V(.2 * a, .055 + lift, .075 * z * big); kn = (hip + ft) / 2 + V(.035 + lift * .75, .02, .004 * z)
-        if sit: ft = V(.33, .055, .085 * z); kn = V(.3, .4, .085 * z)
-        s.group(); tag(5); s.cone(hip, kn, .082 * big, .058 * big, pant, .03).cone(kn, ft + V(-.005, .1, 0), .057 * big, .042, pant, .02); tag(0); s.group(); s.cone(ft + V(-.005, .2, 0), ft + V(0, .03, 0), .056, .045, bt, .02).ell(ft + V(.05, -.018, 0), (.095, .036, .046), bt, .03); s.group(); s.ring(ft + V(-.005, .2, 0), .053, .012, light(bt, .3)); s.group(); s.box(ft + V(.03, -.047, 0), (.105, .01, .046), dark(bt, .5), .01)
+    for z in (1, -1): # jambes : le pied posé recule avec le sol, le pied levé passe vers l'avant ; genou calculé
+        hip = V(0, .72 + y0, .062 * z * big); x, lift, pit = pas(ph, z) if w else (0, 0, 0); ft = V(x, .055 + lift, .075 * z * big); ank = ft + V(-.005, .1, 0)
+        q = ank - hip; d_ = min(.596, np.linalg.norm(q)); q = nrm(q); kn = hip + q * d_ / 2 + nrm(np.cross(V(0, 0, 1), q)) * math.sqrt(max(.0004, .3 ** 2 - d_ * d_ / 4))
+        if sit: ft = V(.33, .055, .085 * z); kn = V(.3, .4, .085 * z); ank = ft + V(-.005, .1, 0)
+        fd = V(math.cos(pit), math.sin(pit), 0); fu = V(-math.sin(pit), math.cos(pit), 0); P_ = lambda a, b: ank + fd * (a + .005) + fu * (b - .1); up_ = nrm(kn - ank)
+        s.group(); tag(5); s.cone(hip, kn, .082 * big, .06 * big, pant, .03).cone(kn, ank + up_ * .13, .058 * big, .047, pant, .02); tag(0); s.group(); s.cone(ank + up_ * .1, ank + up_ * .01, .059, .05, bt, .02).cone(ank + up_ * .01, P_(0, .03), .05, .047, bt, .02).ell(P_(.05, -.018), (.095, .036, .046), bt, .03, d=fd, up=fu); s.group(); s.ring(ank + up_ * .1, .056, .012, light(bt, .3), n=up_); s.group(); s.box(P_(.03, -.047), (.105, .01, .046), dark(bt, .5), .01, d=fd, up=fu)
     tag(3); s.group(); ly = y0; s.cone((0, .78 + ly, 0), (0, .88 + ly, 0), hp * .9, wa, coat, .04); s.ell((.005, .9 + ly, 0), (wa * .86, .1, wa * 1.12), coat, .05); s.ell((.008, 1.04 + ly, 0), (ch * .86, .12, ch * 1.28), coat, .06); s.ell((-.005, 1.13 + ly, 0), (.07 * big, .045, sh_ * .92), coat, .05)
     if fem: s.ell((.05, 1.03 + ly, .042), (.05, .05, .05), coat, .05).ell((.05, 1.03 + ly, -.042), (.05, .05, .05), coat, .05)
     if long: # pans de manteau souples

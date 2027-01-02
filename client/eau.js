@@ -2,7 +2,7 @@
 import { T, W, H, IY, hash } from '/shared/world.js';
 const VS = `#version 300 es
 in vec2 p; out vec2 v; void main(){ v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
-const FS = `#version 300 es
+export const FS = `#version 300 es
 precision highp float; in vec2 v; out vec4 o; uniform vec2 org, vue, monde, vent; uniform float t, jour, nuit, force, calme; uniform vec3 ciel, soleil; uniform sampler2D terre, fond; uniform vec2 heros;
 float h1(vec2 q){ q = fract(q * vec2(.1031, .1030)); q += dot(q, q.yx + 33.33); return fract((q.x + q.y) * q.x); }
 float ns(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + 1.), f.x), f.y); }

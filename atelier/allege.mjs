@@ -1,0 +1,5 @@
+import { MeshoptSimplifier as S, MeshoptEncoder as E } from 'meshoptimizer'; import fs from 'fs'; await S.ready; await E.ready;
+const [nv, nt, cible] = process.argv.slice(2).map(Number), b = fs.readFileSync(0), B = b.buffer.slice(b.byteOffset, b.byteOffset + b.length), V = new Float32Array(B, 0, nv * 12), I = new Uint32Array(B, nv * 48, nt * 3), P = new Float32Array(nv * 3), A = new Float32Array(nv * 6);
+for (let i = 0; i < nv; i++) { P.set(V.subarray(i * 12, i * 12 + 3), i * 3); A.set(V.subarray(i * 12 + 3, i * 12 + 9), i * 6); }
+let [r] = S.simplifyWithAttributes(I, P, 3, A, 6, [.25, .25, .25, .6, .6, .6], null, cible * 6, .05, []); r = new Uint32Array(r); const [re, n] = E.reorderMesh(r, true, true), o = new Float32Array(n * 12); for (let i = 0; i < nv; i++) if (re[i] !== 0xffffffff) o.set(V.subarray(i * 12, i * 12 + 12), re[i] * 12);
+const h = Buffer.alloc(8); h.writeUInt32LE(n, 0); h.writeUInt32LE(r.length / 3, 4); const t = Buffer.concat([h, Buffer.from(o.buffer), Buffer.from(r.buffer, r.byteOffset, r.byteLength)]); for (let k = 0; k < t.length;) try { k += fs.writeSync(1, t, k); } catch (e) { if (e.code !== "EAGAIN") throw e; }

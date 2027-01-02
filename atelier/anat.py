@@ -12,7 +12,14 @@ def mouth(s, c, w=.07, h=.03, col='#3a1a30', r=.008): s.group(); c = np.asarray(
 def smile(s, c, w=.09, h=.04, col='#3a1a30', r=.008): s.group(); c = np.asarray(c, float); s.tube([c + V(-.05, h, -w), c + V(0, 0, -w * .45), c + V(0, 0, w * .45), c + V(-.05, h, w)], [r * .5, r, r * .5], M(col, ink=0), 10, 0)
 def fang(s, c, L=.06, col='#fff8ea', d=(0, -1, 0)): s.group(); c = np.asarray(c, float); s.cone(c, c + nrm(d) * L, L * .28, .003, col)
 def leg(s, hip, foot, r1, r2, mat, paw=None, pr=.06, style='paw', knee=.04, k=.07, far=0):
-    hip, foot = np.asarray(hip, float), np.asarray(foot, float); kn = (hip + foot) / 2 + V(knee, .02, 0); rm = (r1 + r2) / 2; s.cone(hip, kn, r1, rm, mat, k).cone(kn, foot, rm, r2, mat, k * .7); pm = paw if paw is not None else mat
+    """Patte articulée : masse de l'épaule ou de la cuisse, genou ou jarret marqué, canon fin, paturon."""
+    hip, foot = np.asarray(hip, float), np.asarray(foot, float); D = foot - hip; L = np.linalg.norm(D); pm = paw if paw is not None else mat
+    if style == 'pillar' or L < .14: kn = (hip + foot) / 2 + V(knee, .02, 0); rm = (r1 + r2) / 2; s.cone(hip, kn, r1, rm, mat, k).cone(kn, foot, rm, r2, mat, k * .7)
+    else:
+        e = np.sign(knee) or 1; r2 = min(r2, r1 * .8) * .78; pr = pr * .92
+        if e > 0: a, c = hip + D * .5 + V(.05 * L, 0, 0), hip + D * .88 + V(-.02 * L, 0, 0); s.cone(hip + D * .04, hip + D * .3 + V(-.02 * L, 0, 0), r1 * 1.12, r1 * .82, mat, k)
+        else: a, c = hip + D * .56 + V(-.17 * L, 0, 0), hip + D * .9 + V(-.03 * L, 0, 0); s.cone(hip + D * .02, hip + D * .32 + V(.07 * L, 0, 0), r1 * 1.22, r1 * .85, mat, k)
+        m = hip + D * .3 + V((-.02 if e > 0 else .07) * L, 0, 0); s.cone(m, a, r1 * .8, r2 * 1.12, mat, k * .7).ball(a, r2 * 1.26, mat, k * .4).cone(a, c, r2 * 1.02, r2 * .86, mat, k * .4).cone(c, foot, r2 * .98, r2 * .9, mat, k * .3)
     if style == 'paw': s.ell(foot + V(pr * .45, 0, 0), (pr * 1.25, pr * .8, pr), pm, .025)
     elif style == 'hoof': s.group(); s.cone(foot + V(0, r2 * .6, 0), foot + V(pr * .25, -pr * .5, 0), r2 * 1.02, pr, M(pm, gloss=.3) if not isinstance(pm, M) else pm)
     elif style == 'claw':
