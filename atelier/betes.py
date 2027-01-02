@@ -23,9 +23,9 @@ def aile(s, ep, E, ouv, m, plume=0, z=1, bat=0, pli=0):
     def tour(p, k=1): a = bat * k; d = np.asarray(p, float) - ep; y, w = d[1], d[2] * z; return ep + V(d[0], y * math.cos(a) - w * math.sin(a), z * (w * math.cos(a) + y * math.sin(a))) # battement autour de l'épaule
     po0 = po; el = tour(el); po = tour(po, 1 + pli * .25)
     if plume:
-        s.group(); s.cone(ep, el, .075 * E, .06 * E, m.c, .03).cone(el, po, .06 * E, .04 * E, m.c, .03)
-        for i in range(9): u = i / 8; b = el + (po - el) * u if i > 2 else ep + (el - ep) * (i / 3 + .15); d = nrm(V(-.9 + .5 * u, -.15 + 1.1 * u * ouv, .45 * z)); s.group(); s.leaf(b, d, (.42 + .26 * math.sin(u * 2.4)) * E, .075 * E, m.a if i % 2 else m.h, .018, -.05, .5, up=(0, 0, z))
-        for i in range(6): u = i / 5; b = ep + (el - ep) * u; s.group(); s.leaf(b + V(.03, 0, .02 * z), nrm(V(-.8, .25, .4 * z)), .22 * E, .06 * E, m.c, .02, 0, .5, up=(0, 0, z))
+        td = lambda d: tour(ep + np.asarray(d, float) * V(1, 1, 1)) - ep; uz = td((0, 0, z)); s.group(); s.cone(ep, el, .075 * E, .06 * E, m.c, .03).cone(el, po, .06 * E, .04 * E, m.c, .03)
+        for i in range(9): u = i / 8; b = el + (po - el) * u if i > 2 else ep + (el - ep) * (i / 3 + .15); d = td(nrm(V(-.9 + .5 * u, -.15 + 1.1 * u * ouv, .45 * z))); s.group(); s.leaf(b, d, (.42 + .26 * math.sin(u * 2.4)) * E, .075 * E, m.a if i % 2 else m.h, .018, -.05, .5, up=uz)
+        for i in range(6): u = i / 5; b = ep + (el - ep) * u; s.group(); s.leaf(b + V(.03, 0, .02 * z), td(nrm(V(-.8, .25, .4 * z))), .22 * E, .06 * E, m.c, .02, 0, .5, up=uz)
         return
     T = [tour(po0 + V(a, b * ouv, c * z) * E, 1 - pli * .22) for a, b, c in ((.1, .46, .3), (-.3, .34, .46), (-.62, -.02, .4), (-.6, -.42, .18))]; s.group(); s.cone(ep, el, .07 * E, .05 * E, m.c, .03).cone(el, po, .05 * E, .036 * E, m.c, .03); s.group(); s.cone(po, po + V(.1, .07, 0) * E, .024, .004, m.os)
     for q in T[:3]: s.group(); s.cone(po, q, .026 * E, .007, m.c)
@@ -49,6 +49,7 @@ def tete(s, p, d, R, f, m, t, w=1):
     if ty == 'sanglier': [(s.group(), s.tube([A(.5 + L * .55, -.35, .45 * e), A(.6 + L * .7, -.3, .8 * e), A(.6 + L * .85, .1 + .25 * t, .92 * e), A(.45 + L * .8, .45 + .4 * t, .85 * e)], [R * .17, R * .13, R * .08, .006], m.os, 8)) for e in SIDE]; s.group(); s.ell(A(.66 + L, -.02), (R * .12, R * .34, R * .36), M(mix(m.b.c, '#c07060', .5)), d=d, up=u)
     if ty in ('ours', 'felin', 'loup', 'cerf', 'belier'): s.group(); s.ell(A(.66 + L, .16), (R * .13, R * .13, R * .16), m.g, d=d, up=u)
     if ty in ('loup', 'felin', 'ours', 'cerf', 'belier', 'sanglier') or 'ore' in f['x']: lo = dict(loup=1.1, felin=.75, ours=.5, cerf=1.05, belier=.7, sanglier=.8).get(ty, 1.6) * (1.6 if 'ore' in f['x'] else 1); [(s.group(), s.leaf(A(-.25, .55, .55 * e), nrm(u * (1 if ty in ('loup', 'felin', 'ours') or 'ore' in f['x'] else .35) + z * e * (.35 if ty == 'loup' else .9) - d * .45), R * lo, R * .32, m.c, R * .1, 0, .4, up=d), s.leaf(A(-.18, .6, .58 * e), nrm(u * (1 if ty in ('loup', 'felin', 'ours') or 'ore' in f['x'] else .35) + z * e * (.35 if ty == 'loup' else .9) - d * .45), R * lo * .75, R * .17, m.b, R * .1, 0, .4, up=d)) for e in SIDE]
+    s.gueule = A(.7 + L, -.2)
     # yeux sous l'arcade
     for e in SIDE: c = A(.5, .2, .66 * e); g = nrm(d * .55 + z * e * .85 + u * .12); s.eye(c, R * (.3 if t == 0 else .24), g, f.get('oeil', '#f0b020'), .7, 1.0, '#fff0c8', .5 if ty in ('rex', 'raptor', 'dragon', 'croco', 'serpent', 'felin') else 0); s.group(); s.ell(A(.46, .46, .68 * e), (R * .42, R * .13, R * .24), M(dark(m.c.c, .25)), .02, d=nrm(d - u * .28), up=u)
     cornes(s, A, d, u, z, R, f, m, t)
@@ -71,6 +72,7 @@ def cornes(s, A, d, u, z, R, f, m, t):
 def dos(s, P, Rr, f, m, t, i0=.12, i1=.92):
     """Ce qui pousse le long de l'échine."""
     k = (.45, .8, 1.15, 1.2)[t]; X = f['x']; n = len(P); N = {0: 5, 1: 7, 2: 9, 3: 9}[t]
+    if not hasattr(s, 'echine'): s.echine = [np.asarray(P[int((n - 1) * u)], float) + V(0, Rr[int((n - 1) * u)] * .9, 0) for u in (.22, .4, .57, .73, .87)]
     def le(u): i = min(n - 2, int(u * (n - 1))); a = P[i]; tg = nrm(P[i + 1] - a); up = nrm(V(-tg[1], tg[0], 0)); up = -up if up[1] < 0 and abs(up[1]) > .2 else up; return a, tg, up, Rr[i]
     U = [i0 + (i1 - i0) * (j + .5) / N for j in range(N)]
     for j, u in enumerate(U):
@@ -88,7 +90,7 @@ def dos(s, P, Rr, f, m, t, i0=.12, i1=.92):
         if 'mou' in X: [(s.group() if e == 0 else s).ball(a + nrm(up * .7 + V(0, 0, e)) * r * .9, r * .5, m.a, .05) for e in (0, .9, -.9)]
         if 'cha' in X and j % 2 == 0: h = .12 * k * (1 + g); s.group(); s.cone(o, o + up * h, .03 * k, .024 * k, m.b); s.group(); s.ell(o + up * h, (.11 * k, .06 * k, .11 * k), m.a.w(pat=SPOT, c2=light(m.a.c, .6), ps=14), d=tg, up=up)
 def queue(s, P, f, m, t):
-    k = (.5, .85, 1.15, 1.2)[t]; X = f['x']; a = P[0]; d = nrm(P[0] - P[3]); up = V(-d[1], d[0], 0); up = up if up[1] > 0 else -up
+    k = (.5, .85, 1.15, 1.2)[t]; X = f['x']; a = P[0]; d = nrm(P[0] - P[3]); s.bout = np.asarray(a, float) + d * .06; up = V(-d[1], d[0], 0); up = up if up[1] > 0 else -up
     if 'mas' in X: s.group(); s.ell(a + d * .05, (.13 * k, .1 * k, .13 * k), m.h, d=d, up=up); [(s.group(), s.cone(a + d * .05 + v * .07 * k, a + d * .05 + v * .2 * k, .04 * k, .004, m.os)) for v in (up, -up, V(0, 0, 1), V(0, 0, -1), nrm(d + up))]
     if 'lam' in X: s.group(); s.leaf(a - d * .05, nrm(d + up * .25), .42 * k, .11 * k, M('#e6e2da', m.a.c, GRADY, gloss=.5), .018, .1 * k, .35, up=up)
     if 'tou' in X: [(s.group(), s.leaf(a - d * .03, nrm(d + up * b + V(0, 0, c)), .24 * k, .07 * k, m.a, .03, 0, .5)) for b, c in ((0, 0), (.5, .2), (-.5, .2), (.2, -.5), (.7, -.2))]
@@ -116,7 +118,7 @@ def raptor(s, f, m, t):
     h = sc(t, 1.3, 1.08, 1); Q, r = corps(s, [(-1.12, .98, 0), (-.72, .8, 0), (-.36, .74, 0), (-.04, .7, 0), (.22, .78, 0), (.38, .98, 0), (.52, 1.12, 0)], [.014, .045, .085, .17, .15, .09, .085], m); [s.ell((-.06, .66, .1 * e), (.15, .17, .09), m.c, .06) for e in SIDE]
     for e, fx in ((1, .22), (-1, -.22)): patte(s, (-.05, .64, .12 * e), (fx, 0, .14 * e), .11, m, -1, 3, .13)
     for e in SIDE: bras(s, (.24, .76, .12 * e), (.3, .6, .18 * e), (.46, .62, .18 * e), .05, m, 3, .1)
-    if 'plume' in f['x']: [aile(s, (.16, .84, .11 * e), sc(t, .5, .65, .85), .7, m, 1, e) for e in SIDE]
+    if 'plume' in f['x']: [aile(s, (.16, .84, .11 * e), sc(t, .5, .65, .85), .7, m, 1, e, f.get('bat', 0), f.get('pli', 0)) for e in SIDE]
     dos(s, Q, r, f, m, t); queue(s, Q, f, m, t); tete(s, (.6, 1.15, 0), (1, -.12, 0), .125 * h, f, m, t)
 def brute(s, f, m, t):
     h = sc(t, 1.25, 1.05, 1); Q, r = corps(s, [(-1.08, .5, 0), (-.72, .46, 0), (-.36, .6, 0), (-.04, .74, 0), (.24, .84, 0), (.42, .98, 0), (.54, 1.04, 0)], [.03, .1, .17, .25, .23, .17, .15], m); [s.ell((-.08, .66, .14 * e), (.2, .22, .12), m.c, .07) for e in SIDE]
@@ -140,7 +142,7 @@ def cuir(s, f, m, t): # cuirassé bas et large
 def cerf(s, f, m, t):
     h = sc(t, 1.35, 1.1, 1); Q, r = corps(s, [(-.78, .9, 0), (-.62, .94, 0), (-.4, .88, 0), (-.1, .84, 0), (.2, .92, 0), (.34, 1.16, 0), (.44, 1.38, 0)], [.03, .05, .14, .135, .165, .095, .08], m); [s.ell((.2, .86, .07 * e), (.12, .17, .08), m.c, .06) for e in SIDE]
     for e, fa, ba in ((1, .34, -.3), (-1, .08, -.56)): patte(s, (.2, .82, .1 * e), (fa, 0, .11 * e), .082, m, 1, 2, .05); patte(s, (-.38, .84, .09 * e), (ba, 0, .11 * e), .095, m, -1, 2, .05)
-    if 'vol' in f['x']: [aile(s, (.1, 1.0, .12 * e), sc(t, .55, .75, .95), 1, m, 1, e) for e in SIDE]
+    if 'vol' in f['x']: [aile(s, (.1, 1.0, .12 * e), sc(t, .55, .75, .95), 1, m, 1, e, f.get('bat', 0), f.get('pli', 0)) for e in SIDE]
     dos(s, Q, r, f, m, t); queue(s, Q, f, m, t); tete(s, (.5, 1.44, 0), (1, -.25, 0), .112 * h, f, m, t)
 def singe(s, f, m, t): # colosse voûté, poings au sol
     h = sc(t, 1.2, 1.02, 1); Q, r = corps(s, [(-.5, .34, 0), (-.36, .4, 0), (-.2, .56, 0), (-.02, .8, 0), (.16, .98, 0), (.28, 1.06, 0)], [.1, .17, .23, .28, .24, .15], m)
@@ -158,16 +160,17 @@ def serp(s, f, m, t):
 def oiseau(s, f, m, t):
     h = sc(t, 1.35, 1.08, .96); Q, r = corps(s, [(-.66, .62, 0), (-.46, .66, 0), (-.2, .72, 0), (.06, .84, 0), (.22, 1.06, 0), (.32, 1.24, 0)], [.05, .1, .2, .2, .115, .1], m); [(s.group(), s.leaf((-.5, .66, 0), nrm(V(-1, a * .5 - .05, b)), sc(t, .3, .46, .62), .09, m.a if i % 2 else m.h, .02, 0, .6, up=(0, .3, 1))) for i, (a, b) in enumerate(((0, 0), (.35, .2), (-.35, .2), (.7, -.15), (-.6, -.15)))]
     for e, fx in ((1, .2), (-1, -.08)): patte(s, (-.06, .62, .1 * e), (fx, 0, .15 * e), .095, m, -1, 3, .12)
-    for e in SIDE: aile(s, (.06, .92, .15 * e), sc(t, .6, .86, 1.08), sc(t, .75, .95, 1.05), m, 1, e)
+    for e in SIDE: aile(s, (.06, .92, .15 * e), sc(t, .6, .86, 1.08), sc(t, .75, .95, 1.05), m, 1, e, f.get('bat', 0), f.get('pli', 0))
     dos(s, Q, r, f, m, t, .4, .95); tete(s, (.38, 1.3, 0), (1, -.15, 0), .13 * h, {'tete': 'bec', **f}, m, t)
 def insecte(s, f, m, t):
+    ba_ = f.get('bat', 0) * .9
     k = sc(t, .8, .92, 1.05); Ab = V(-.42, .52, 0); s.group(); s.ell(Ab, (.36 * k, .24 * k, .25 * k), m.a.w(pat=RING, ps=8), .05, d=nrm(V(1, .25, 0))); s.group(); s.ell((.02, .66, 0), (.2, .17, .19), m.c, .05); s.group(); hd = V(.28, .74, 0); R = .14 * sc(t, 1.25, 1.1, 1); s.ell(hd, (R, R * .9, R * 1.05), m.c)
     for e in SIDE: s.eye(hd + V(.05, .04, .1 * e), R * .5, nrm(V(.5, .2, e)), f.get('oeil', '#f0b020'), .75, 1.1, '#ffe8b0', .3); s.group(); s.tube([hd + V(.1, -.05, .05 * e), hd + V(.24, -.06, .11 * e), hd + V(.3 + .06 * t, -.14, .03 * e)], [.035, .03, .005], m.os, 6)
     for e in SIDE:
         for i, (x, fx) in enumerate(((.12, .46), (0, .02), (-.12, -.46))): a, b, c = V(x, .6, .15 * e), V(x + (fx - x) * .55, .62 + .12 * (i == 1), .4 * e), V(fx, 0, .5 * e); s.group(); s.cone(a, b, .045, .035, m.c).cone(b, c, .04, .012, m.c); s.ball(b, .045, m.c, .02)
         if 'faux' in f['x']: a, b, c = V(.16, .68, .14 * e), V(.5, .96, .3 * e), V(.44, .6, .3 * e); s.group(); s.cone(a, b, .05, .045, m.c).ball(b, .05, m.c); s.group(); s.leaf(b, nrm(V(.5, -.85, 0)), .34 + .2 * t * .5, .1, m.h, .025, .1, .3, up=(1, 0, 0))
         if 'ely' in f['x']: s.group(); s.ell((-.3, .72, .17 * e), (.36 * k, .1, .16), m.c, d=nrm(V(1, .3, .16 * e)), up=(0, 1, .6 * e))
-        if 'vol' in f['x']: [(s.group(), s.leaf((.0, .8, .1 * e), nrm(V(a, b, c * e)), L * k, .17 * k, m.m.w(pat=VEIN), .01, 0, .65, up=(.3, .2, e))) for a, b, c, L in ((-.55, .75, .5, .95), (-.95, .25, .5, .8))]
+        if 'vol' in f['x']: [(s.group(), s.leaf((.0, .8, .1 * e), nrm(V(a, b * math.cos(ba_) - c * math.sin(ba_), e * (c * math.cos(ba_) + b * math.sin(ba_)))), L * k, .17 * k, m.m.w(pat=VEIN), .01, 0, .65, up=(.3, .2, e))) for a, b, c, L in ((-.55, .75, .5, .95), (-.95, .25, .5, .8))]
     if 'dar' in f['x']: s.group(); s.tube([Ab + V(-.3, .06, 0) * k, V(-.95, .75, 0), V(-.9, 1.12, 0), V(-.6, 1.24, 0)], [.1, .075, .06, .05], m.c, 9); s.group(); s.cone((-.6, 1.24, 0), (-.38, 1.08, 0), .05, .004, m.os)
     R2 = .15; d = nrm(V(1, -.1, 0)); u = V(.1, 1, 0); z = V(0, 0, 1); A = lambda a, b, c=0: hd + d * a * R2 + u * b * R2 + z * c * R2; cornes(s, A, d, u, z, R2, f, m, t); dos(s, courbe([Ab + V(-.3, 0, 0), Ab + V(0, .05, 0), (0, .68, 0), (.16, .72, 0)], 20), np.interp(np.linspace(0, 1, 19), [0, .4, .8, 1], [.12, .22 * k, .17, .12]), f, m, t, .05, .9)
 def crabe(s, f, m, t):

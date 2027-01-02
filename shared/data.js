@@ -197,7 +197,7 @@ export const chapZone = c => c <= LAST ? c : c + 5, zoneChap = r => r <= LAST ? 
 export const gateBoss = r => r === 0 || r >= ZONES ? -1 : r <= LAST ? r - 1 : NEED[r];
 // Une zone s'ouvre quand la brume est levée (boss battu) et que le dresseur a le niveau demandé. Une zone déjà visitée reste ouverte.
 export const tlNeed = r => { const z = REGIONS[r].dungeon ? REGIONS[r].zone : r; return z === 0 ? 1 : Math.max(2, Math.round(1 + REGIONS[z].lv / 6.2)) + (REGIONS[r].dungeon ? 1 : 0); }, sansBrume = (p, r) => { const b = gateBoss(r); return b < 0 || p.seals.includes(b); };
-export const canEnter = (p, r) => sansBrume(p, r) && ((p.tl || 1) >= tlNeed(r) || !!p.visited?.includes(r));
+export const canEnter = (p, r) => REGIONS[r].dungeon ? true : sansBrume(p, r) && ((p.tl || 1) >= tlNeed(r) || !!p.visited?.includes(r));
 export const RARE_TL = [1, 1, 5, 12]; // niveau de dresseur à partir duquel chaque rareté se montre dans les herbes
 export const foeRank = (r, boss) => { const q = REGIONS[r].lv / 10; return Math.min(boss ? 4 : 3, Math.floor(q * .35)); };
 export const regionLevel = r => [REGIONS[r].lv, REGIONS[r].lv + 5], arenaLevel = r => r === LAST ? 112 : r < LAST ? 7 + r * 10 : REGIONS[r].lv + (r === FINAL ? 13 : 8);
