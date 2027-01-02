@@ -10,5 +10,5 @@ def go(n):
         ec = getattr(s, 'echine', None) or [V(float(np.median(mil[:, 0])), float(mil[:, 1].max()), 0)]; out[c] = dict(y=y, e=[P(q) for q in ec], q=P(getattr(s, 'bout', mil[mil[:, 0].argmin()])), g=P(getattr(s, 'gueule', h)))
     return str(n), out
 if __name__ == '__main__':
-    with get_context('fork').Pool(2) as P: R = P.map(go, [n for n in range(348) if str(n) in W or str(n) in T], 4)
+    with get_context('fork').Pool(2) as P: R = P.map(go, [n for n in range(348) if str(n) in W or len(A_) < 3 and str(n) in T], 4)
     json.dump(dict(R), open(A_[1], 'w'), separators=(',', ':')); print('ok')

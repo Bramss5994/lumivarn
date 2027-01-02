@@ -9,9 +9,15 @@ def courbe(P, n=40): # points d'une courbe lisse
     for i in range(len(P) - 1):
         for j in range(n // (len(P) - 1)): t = j / (n // (len(P) - 1)); a, b, c, d = E[i:i + 4]; o.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     return o + [P[-1]]
+MARCHE = None # phase du pas, de 0 à 2 pi : None au repos
+def pas(hip, foot, avant, A=.26, H=.2, dec=None):
+    """Pied en marche : il glisse vers l'arrière au sol, puis se lève et revient devant."""
+    hip, foot = np.asarray(hip, float), np.asarray(foot, float)
+    if MARCHE is None: return foot
+    q = MARCHE + (dec if dec is not None else 0 if (hip[2] > 0) == (avant > 0) else math.pi); L = max(.3, hip[1] - foot[1]); return V(hip[0] + (.03 if avant > 0 else -.03) + A * 1.15 * L / .6 * math.cos(q), foot[1] + max(0, -math.sin(q)) * H * L / .6, foot[2])
 def patte(s, hip, foot, r, m, avant=1, grif=3, L=.1, mc=None, k=.06):
     """Cuisse musclée, genou, jarret, pied à griffes."""
-    hip, foot = np.asarray(hip, float), np.asarray(foot, float); D = foot - hip; l = np.linalg.norm(D); gn = hip + D * .46 + V(.2 * l if avant < 0 else -.1 * l, .02 * l, 0); ja = hip + D * .8 + V(-.17 * l if avant < 0 else .03 * l, 0, 0)
+    hip = np.asarray(hip, float); foot = pas(hip, foot, avant); D = foot - hip; l = np.linalg.norm(D); gn = hip + D * .46 + V(.2 * l if avant < 0 else -.1 * l, .02 * l, 0); ja = hip + D * .8 + V(-.17 * l if avant < 0 else .03 * l, 0, 0)
     s.cone(hip, (hip + gn) / 2, r * 1.15, r * .95, m.c, k).cone((hip + gn) / 2, gn, r * .95, r * .6, m.c, k).cone(gn, ja, r * .6, r * .36, m.c, .04).cone(ja, foot + V(0, .045, 0), r * .36, r * .4, m.c, .03); s.ell(foot + V(.03, .035, 0), (.075 + r * .25, .04 + r * .08, .05 + r * .2), m.c, .03)
     for i in range(grif): z = (i - (grif - 1) / 2) * (.045 + r * .14); s.group(); s.cone(foot + V(.07 + r * .2, .035, z), foot + V(.07 + r * .2 + L, .005, z * 1.5), .022 + r * .05, .004, m.os, 0)
 def bras(s, ep, co, ma, r, m, grif=3, L=.09):
@@ -163,7 +169,7 @@ def levia(s, f, m, t):
     for e, fa, ba in ((1, .36, -.3), (-1, .16, -.56)): patte(s, (.16, .36, .14 * e), (fa, 0, .3 * e), .075, m, 1, 3, .08); patte(s, (-.36, .28, .12 * e), (ba, 0, .28 * e), .075, m, -1, 3, .08)
     dos(s, Q, r, f, m, t, .03, .93); queue(s, Q, f, m, t); tete(s, (.6, .9, 0), (1, -.12, 0), .14 * h, f, m, t)
 def serp(s, f, m, t):
-    h = sc(t, 1.3, 1.08, 1); Q, r = corps(s, [(-.72, .46, .2), (-.62, .16, .3), (-.1, .1, .4), (.36, .12, .2), (.3, .16, -.2), (-.2, .2, -.3), (-.36, .36, 0), (-.06, .6, .04), (.12, .9, 0), (.2, 1.14, 0)], [.012, .04, .085, .11, .13, .14, .15, .14, .11, .1], m, 0); [s.cone(a + V(.05, -.01, 0), b + V(.05, -.01, 0), x * .78, y * .78, m.b, .012) for a, b, x, y in list(zip(Q, Q[1:], r, r[1:]))[30:]]
+    h = sc(t, 1.3, 1.08, 1); Q, r = corps(s, [(-.72, .46, .2), (-.62, .16, .3), (-.1, .1, .4), (.36, .12, .2), (.3, .16, -.2), (-.2, .2, -.3), (-.36, .36, 0), (-.06, .6, .04), (.12, .9, 0), (.2, 1.14, 0)] if MARCHE is None else [(x + .05 * math.sin(MARCHE + i * .9), y, z + .09 * math.sin(MARCHE - i * 1.0)) for i, (x, y, z) in enumerate([(-.72, .46, .2), (-.62, .16, .3), (-.1, .1, .4), (.36, .12, .2), (.3, .16, -.2), (-.2, .2, -.3), (-.36, .36, 0), (-.06, .6, .04), (.12, .9, 0), (.2, 1.14, 0)])], [.012, .04, .085, .11, .13, .14, .15, .14, .11, .1], m, 0); [s.cone(a + V(.05, -.01, 0), b + V(.05, -.01, 0), x * .78, y * .78, m.b, .012) for a, b, x, y in list(zip(Q, Q[1:], r, r[1:]))[30:]]
     if 'hoo' in f['x']: [(s.group(), s.ell((.12, 1.0, .15 * e), (.05, .24, .16), m.c, .05, d=nrm(V(1, -.1, .25 * e))), s.group(), s.ell((.16, 1.0, .16 * e), (.035, .16, .09), m.a, d=nrm(V(1, -.1, .25 * e)))) for e in SIDE]
     dos(s, Q, r, f, m, t, .62, .97); queue(s, Q, f, m, t); tete(s, (.28, 1.2, 0), (1, -.18, 0), .14 * h, f, m, t)
 def oiseau(s, f, m, t):
@@ -176,7 +182,7 @@ def insecte(s, f, m, t):
     k = sc(t, .8, .92, 1.05); Ab = V(-.42, .52, 0); s.group(); s.ell(Ab, (.36 * k, .24 * k, .25 * k), m.a.w(pat=RING, ps=8), .05, d=nrm(V(1, .25, 0))); s.group(); s.ell((.02, .66, 0), (.2, .17, .19), m.c, .05); s.group(); hd = V(.28, .74, 0); R = .14 * sc(t, 1.25, 1.1, 1); s.ell(hd, (R, R * .9, R * 1.05), m.c)
     for e in SIDE: s.eye(hd + V(.05, .04, .1 * e), R * .5, nrm(V(.5, .2, e)), f.get('oeil', '#f0b020'), .75, 1.1, '#ffe8b0', .3); s.group(); s.tube([hd + V(.1, -.05, .05 * e), hd + V(.24, -.06, .11 * e), hd + V(.3 + .06 * t, -.14, .03 * e)], [.035, .03, .005], m.os, 6)
     for e in SIDE:
-        for i, (x, fx) in enumerate(((.12, .46), (0, .02), (-.12, -.46))): a, b, c = V(x, .6, .15 * e), V(x + (fx - x) * .55, .62 + .12 * (i == 1), .4 * e), V(fx, 0, .5 * e); s.group(); s.cone(a, b, .045, .035, m.c).cone(b, c, .04, .012, m.c); s.ball(b, .045, m.c, .02)
+        for i, (x, fx) in enumerate(((.12, .46), (0, .02), (-.12, -.46))): a, b, c = V(x, .6, .15 * e), V(x + (fx - x) * .55, .62 + .12 * (i == 1), .4 * e), V(fx, 0, .5 * e); mq = None if MARCHE is None else MARCHE + math.pi * ((i + (e > 0)) % 2); c = c if mq is None else c + V(.13 * math.cos(mq), max(0, -math.sin(mq)) * .14, 0); b = b if mq is None else b + V(.05 * math.cos(mq), max(0, -math.sin(mq)) * .07, 0); s.group(); s.cone(a, b, .045, .035, m.c).cone(b, c, .04, .012, m.c); s.ball(b, .045, m.c, .02)
         if 'faux' in f['x']: a, b, c = V(.16, .68, .14 * e), V(.5, .96, .3 * e), V(.44, .6, .3 * e); s.group(); s.cone(a, b, .05, .045, m.c).ball(b, .05, m.c); s.group(); s.leaf(b, nrm(V(.5, -.85, 0)), .34 + .2 * t * .5, .1, m.h, .025, .1, .3, up=(1, 0, 0))
         if 'ely' in f['x']: s.group(); s.ell((-.3, .72, .17 * e), (.36 * k, .1, .16), m.c, d=nrm(V(1, .3, .16 * e)), up=(0, 1, .6 * e))
         if 'vol' in f['x']: [(s.group(), s.leaf((.0, .8, .1 * e), nrm(V(a, b * math.cos(ba_) - c * math.sin(ba_), e * (c * math.cos(ba_) + b * math.sin(ba_)))), L * k, .17 * k, m.m.w(pat=VEIN), .01, 0, .65, up=(.3, .2, e))) for a, b, c, L in ((-.55, .75, .5, .95), (-.95, .25, .5, .8))]
