@@ -17,15 +17,17 @@ def patte(s, hip, foot, r, m, avant=1, grif=3, L=.1, mc=None, k=.06):
 def bras(s, ep, co, ma, r, m, grif=3, L=.09):
     s.cone(ep, co, r, r * .7, m.c, .05).cone(co, ma, r * .7, r * .5, m.c, .04).ball(ma, r * .6, m.c, .03); d = nrm(np.asarray(ma) - np.asarray(co))
     for i in range(grif): s.group(); s.cone(np.asarray(ma) + d * r * .4 + V(0, 0, (i - 1) * r * .5), np.asarray(ma) + nrm(d + V(.35, -.5, (i - 1) * .4)) * (r * .5 + L), r * .26, .004, m.os, 0)
-def aile(s, ep, E, ouv, m, plume=0, z=1, rag=0):
+def aile(s, ep, E, ouv, m, plume=0, z=1, bat=0, pli=0):
     """Aile membraneuse à trois doigts, ou aile de plumes."""
     ep = np.asarray(ep, float); S_ = V(1, 1, z); el = ep + V(-.2, .3, .28) * E * S_ * V(1, ouv, 1); po = el + V(.16, .34, .2) * E * S_ * V(1, ouv, 1)
+    def tour(p, k=1): a = bat * k; d = np.asarray(p, float) - ep; y, w = d[1], d[2] * z; return ep + V(d[0], y * math.cos(a) - w * math.sin(a), z * (w * math.cos(a) + y * math.sin(a))) # battement autour de l'épaule
+    po0 = po; el = tour(el); po = tour(po, 1 + pli * .25)
     if plume:
         s.group(); s.cone(ep, el, .075 * E, .06 * E, m.c, .03).cone(el, po, .06 * E, .04 * E, m.c, .03)
         for i in range(9): u = i / 8; b = el + (po - el) * u if i > 2 else ep + (el - ep) * (i / 3 + .15); d = nrm(V(-.9 + .5 * u, -.15 + 1.1 * u * ouv, .45 * z)); s.group(); s.leaf(b, d, (.42 + .26 * math.sin(u * 2.4)) * E, .075 * E, m.a if i % 2 else m.h, .018, -.05, .5, up=(0, 0, z))
         for i in range(6): u = i / 5; b = ep + (el - ep) * u; s.group(); s.leaf(b + V(.03, 0, .02 * z), nrm(V(-.8, .25, .4 * z)), .22 * E, .06 * E, m.c, .02, 0, .5, up=(0, 0, z))
         return
-    T = [po + V(a, b * ouv, c * z) * E for a, b, c in ((.1, .46, .3), (-.3, .34, .46), (-.62, -.02, .4), (-.6, -.42, .18))]; s.group(); s.cone(ep, el, .07 * E, .05 * E, m.c, .03).cone(el, po, .05 * E, .036 * E, m.c, .03); s.group(); s.cone(po, po + V(.1, .07, 0) * E, .024, .004, m.os)
+    T = [tour(po0 + V(a, b * ouv, c * z) * E, 1 - pli * .22) for a, b, c in ((.1, .46, .3), (-.3, .34, .46), (-.62, -.02, .4), (-.6, -.42, .18))]; s.group(); s.cone(ep, el, .07 * E, .05 * E, m.c, .03).cone(el, po, .05 * E, .036 * E, m.c, .03); s.group(); s.cone(po, po + V(.1, .07, 0) * E, .024, .004, m.os)
     for q in T[:3]: s.group(); s.cone(po, q, .026 * E, .007, m.c)
     ba = ep + V(-.42, -.1, .03 * z) * E; L = [*T, ba]
     for a, b in zip(L, L[1:]): mi = (a + b) / 2 + (po - (a + b) / 2) * .2; s.group(); s.tri(po, a, mi, m.m, .01); s.tri(po, mi, b, m.m, .01)
@@ -106,10 +108,10 @@ def corps(s, P, R, m, ventre=1):
 # ---------- plans d'organisation ----------
 def sc(t, a, b, c): return (a, b, c, c)[t]
 def vouivre(s, f, m, t):
-    h = sc(t, 1.35, 1.1, 1); T = V(1, 1, 1); Q, r = corps(s, [(-1.1, .42, 0), (-.72, .3, 0), (-.34, .48, 0), (0, .66, 0), (.24, .86, 0), (.36, 1.08, 0), (.5, 1.24, 0)], [.02, .055, .1, .19, .21, .11, .1], m); [s.ell((-.02, .62, .1 * e), (.17, .18, .1), m.c, .06) for e in SIDE]
-    for e, fx in ((1, .16), (-1, -.14)): patte(s, (-.02, .58, .13 * e), (fx, 0, .2 * e), .12, m, -1, 3, .11)
-    for e in SIDE: aile(s, (.16, .92, .13 * e), sc(t, .68, .92, 1.12) * f.get('ai', 1), 1, m, 'plume' in f['x'], e)
-    dos(s, Q, r, f, m, t); queue(s, Q, f, m, t); tete(s, (.56, 1.27, 0), (1, -.22, 0), .135 * h, f, m, t)
+    h = sc(t, 1.35, 1.1, 1); qz = f.get('qz', 0); Q, r = corps(s, [(-1.1, .42 + qz, qz * .8), (-.72, .3 + qz * .5, qz * .4), (-.34, .48, 0), (0, .66, 0), (.24, .86, 0), (.36, 1.08, 0), (.5, 1.24, 0)], [.02, .055, .1, .19, .21, .11, .1], m); [s.ell((-.02, .62, .1 * e), (.17, .18, .1), m.c, .06) for e in SIDE]
+    for e, fx in ((1, .16), (-1, -.14)): patte(s, (-.02, .58, .13 * e), (fx, 0, .2 * e) if not f.get('vole') else (-.5 + .1 * e, .2, .16 * e), .12 if not f.get('vole') else .1, m, -1, 3, .11)
+    for e in SIDE: aile(s, (.16, .92, .13 * e), sc(t, .68, .92, 1.12) * f.get('ai', 1), 1, m, 'plume' in f['x'], e, f.get('bat', 0), f.get('pli', 0))
+    dos(s, Q, r, f, m, t); queue(s, Q, f, m, t); ho = f.get('ho', 0); tete(s, (.56, 1.27 + ho * .1, 0), (1, -.22 + ho, 0), .135 * h, f, m, t)
 def raptor(s, f, m, t):
     h = sc(t, 1.3, 1.08, 1); Q, r = corps(s, [(-1.12, .98, 0), (-.72, .8, 0), (-.36, .74, 0), (-.04, .7, 0), (.22, .78, 0), (.38, .98, 0), (.52, 1.12, 0)], [.014, .045, .085, .17, .15, .09, .085], m); [s.ell((-.06, .66, .1 * e), (.15, .17, .09), m.c, .06) for e in SIDE]
     for e, fx in ((1, .22), (-1, -.22)): patte(s, (-.05, .64, .12 * e), (fx, 0, .14 * e), .11, m, -1, 3, .13)
@@ -122,11 +124,11 @@ def brute(s, f, m, t):
     for e in SIDE: bras(s, (.32, .78, .19 * e), (.36, .62, .24 * e), (.48, .6, .22 * e), .055, m, 2, .08)
     dos(s, Q, r, f, m, t); queue(s, Q, f, m, t); tete(s, (.64, 1.08, 0), (1, -.06, 0), .2 * h, f, m, t)
 def fauve(s, f, m, t, gr=1, hau=1, lourd=0):
-    h = sc(t, 1.3, 1.08, 1); g = gr * (1 + .0 * t); y = .62 * hau; Q, r = corps(s, [(-1.02, .86 * hau if not lourd else .5, 0), (-.78, .66 * hau if not lourd else .52, 0), (-.46, y, 0), (-.14, y * .99, 0), (.2, y * 1.06, 0), (.42, y * 1.14, 0), (.56, y * 1.16, 0)], [.03, .055, .15 * g, .15 * g, .21 * g, .15 * g, .12 * g], m)
+    h = sc(t, 1.3, 1.08, 1); g = gr * (1 + .0 * t); y = .62 * hau; Q, r = corps(s, [(-1.02, (.86 * hau if not lourd else .5) + f.get('qz', 0), f.get('qz', 0)), (-.78, .66 * hau if not lourd else .52, 0), (-.46, y, 0), (-.14, y * .99, 0), (.2, y * 1.06, 0), (.42, y * 1.14, 0), (.56, y * 1.16, 0)], [.03, .055, .15 * g, .15 * g, .21 * g, .15 * g, .12 * g], m)
     for e in SIDE: s.ell((.24, y * 1.02, .11 * g * e), (.15 * g, .2 * g, .1 * g), m.c, .07); s.ell((-.44, y * .96, .1 * g * e), (.15 * g, .18 * g, .1 * g), m.c, .07)
     for e, fa, ba in ((1, .42, -.34), (-1, .14, -.66)): patte(s, (.24, y * .95, .14 * g * e), (fa, 0, .17 * g * e), .1 * g, m, 1, 3, .09); patte(s, (-.44, y * .95, .13 * g * e), (ba, 0, .17 * g * e), .11 * g, m, -1, 3, .09)
-    if 'vol' in f['x']: [aile(s, (.12, y + .17, .13 * e), sc(t, .55, .8, 1.02), 1, m, 'plume' in f['x'], e) for e in SIDE]
-    dos(s, Q, r, f, m, t); queue(s, Q, f, m, t); tete(s, (.62, y * 1.18 + .02, 0), (1, -.2, 0), .15 * g ** .5 * h, f, m, t)
+    if 'vol' in f['x']: [aile(s, (.12, y + .17, .13 * e), sc(t, .55, .8, 1.02) * f.get('ai', 1), 1, m, 'plume' in f['x'], e, f.get('bat', 0), f.get('pli', 0)) for e in SIDE]
+    dos(s, Q, r, f, m, t); queue(s, Q, f, m, t); ho = f.get('ho', 0); tete(s, (.62, y * 1.18 + .02 + ho * .1, 0), (1, -.2 + ho, 0), .15 * g ** .5 * h, f, m, t)
 def lourd(s, f, m, t): fauve(s, f, m, t, 1.45, .98, 1)
 def cuir(s, f, m, t): # cuirassé bas et large
     h = sc(t, 1.25, 1.05, 1); Q, r = corps(s, [(-1.05, .4, 0), (-.72, .36, 0), (-.4, .46, 0), (-.08, .52, 0), (.22, .48, 0), (.44, .44, 0), (.58, .46, 0)], [.05, .08, .22, .27, .23, .14, .12], m)

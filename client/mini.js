@@ -22,6 +22,19 @@ export const pret = (cx, cy) => KEEP.get(cx + ',' + cy)?.ok;
 export function miniatures(x, env, x0, y0, x1, y1, px, ox, oy, now, budget, ymax = IY) {
   let all = true; for (let cy = Math.floor(Math.max(0, y0) / MC); cy <= Math.floor(Math.min(ymax - 1, y1) / MC); cy++) for (let cx = Math.floor(Math.max(0, x0) / MC); cx <= Math.floor(Math.min(W - 1, x1) / MC); cx++) { if (!pret(cx, cy) && budget-- <= 0) { all = false; continue; } const c = bout(cx, cy, env, now); x.drawImage(c, cx * MC * px + ox, cy * MC * px + oy, MC * px + .6, MC * px + .6); } return all;
 }
+// Mini-carte : le décor est assemblé dans une nappe plus large que l'écran, qui glisse avec le joueur. On ne la refait que tous les quelques pas.
+const MARGE = 5; let NP = null, attente = false, file = [];
+const idle = self.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 500 }) : f => setTimeout(f, 30);
+function preparer(env) { if (attente || !file.length) return; attente = true; idle(() => { attente = false; const q = file.shift(); if (q && !pret(...q)) { bout(...q, env, performance.now()); if (NP) NP.neuf = true; } setTimeout(() => preparer(env), 45); }); }
+export function nappe(env, fx, fy, n, z, k, cle, now, sousSol, fond, dessus) { // rend la toile et l'écart à appliquer
+  const ax = Math.round(fx), ay = Math.round(fy), R = n + MARGE; const refaire = !NP || NP.cle !== cle || NP.z !== z || NP.k !== k || Math.abs(ax - NP.ax) > MARGE - 2 || Math.abs(ay - NP.ay) > MARGE - 2 || (NP.neuf && now - NP.t > 160) || now - NP.t > 1500;
+  if (refaire) {
+    const d = Math.ceil(R * 2 * z * k); NP ||= { im: document.createElement('canvas') }; if (NP.im.width !== d) NP.im.width = NP.im.height = d; const x = NP.im.getContext('2d'), ox = (R - ax - .5) * z, oy = (R - ay - .5) * z; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, d, d); x.imageSmoothingQuality = 'high'; fond?.(x, ox, oy);
+    const L = [], c = v => Math.floor(v / MC), N = Math.ceil(W / MC), yM = Math.ceil((sousSol ? IY : ZH) / MC); for (let cy = Math.max(0, c(ay - R - MC)); cy <= Math.min(yM - 1, c(ay + R + MC)); cy++) for (let cx = Math.max(0, c(ax - R - MC)); cx <= Math.min(N - 1, c(ax + R + MC)); cx++) { const e = KEEP.get(cx + ',' + cy); if (e) { x.drawImage(e.im, cx * MC * z + ox, cy * MC * z + oy, MC * z + .6, MC * z + .6); e.t = now; } if (!e?.ok) L.push([cx, cy]); }
+    file = L.sort((a, b) => Math.hypot(a[0] * MC + 4 - ax, a[1] * MC + 4 - ay) - Math.hypot(b[0] * MC + 4 - ax, b[1] * MC + 4 - ay)); preparer(env); dessus?.(x, ox, oy, R * 2 * z); Object.assign(NP, { cle, z, k, ax, ay, R, t: now, neuf: false });
+  }
+  return NP;
+}
 // Cadre de la mini-carte : double filet en pixels, aux couleurs de la zone
 let FR = null, FK = ''; export function cadre(R, k, [e, f, o, p]) {
   const K = k + e; if (FR && FK === K) return FR; FK = K; const c = FR = document.createElement('canvas'), A = R + 16; c.width = c.height = A * 2 * k; const x = c.getContext('2d'); x.scale(k, k); x.translate(A, A);

@@ -103,3 +103,4 @@ kbd{font:400 9px/1 var(--b)!important;background:var(--o)!important;color:var(--
 #title[data-page=intro] #ver{position:fixed;right:14px;bottom:8px;margin:0}
 @media(prefers-reduced-motion:reduce){.go{animation:none}}
 #title[data-page=intro] .logo{font-size:min(9.6vw,15vh)}#title[data-page=intro] .tt{padding-top:2.5vh}#title[data-page=intro] .ed{position:absolute;bottom:11.5vh;margin:0;z-index:1;pointer-events:none}.go,.go:hover:not(:disabled),.go:active:not(:disabled){padding-bottom:4vh}
+#mplus{right:22px;bottom:50px}#mmoins{right:52px;bottom:50px}

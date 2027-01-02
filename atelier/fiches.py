@@ -120,14 +120,16 @@ T = """0 lou sanglier feu,cri - #6f4c34 #c9a87a #4f8f3c #efe2c0 poi
 302 lou ours cri,crin - #a8b8c4 #f0f0ec #90d0c8 #e0e8ec poi
 305 rap raptor ore,tou,plume - #c0904c #f0dcac #a85830 #e8d0a0 rai
 308 ois - arm,crete,ven - #906030 #ecd8a4 #2858a0 #e0b040 rai
-311 bru croco pla,epi2,mas - #48703c #d8c888 #c09030 #e0c878 eca"""
+311 bru croco pla,epi2,mas - #48703c #d8c888 #c09030 #e0c878 eca
+314 dra dragon cor2,epi,crin,qfl,col - #d8981c #fff0b0 #f8d048 #fffbe0 eca
+315 vou dragon cor2,epi,crin,nqu,col - #2a62d0 #e8f4ff #48c8f8 #f8f4e0 eca"""
 F = {}
 for l in T.split('\n'):
     i, plan, te, x, _, *c, peau = l.split(); F[int(i)] = dict(plan=plan, x=x.split(','), c=c, peau=peau, oeil=('#f0b020', '#e84a30', '#50c8a0', '#f0e060')[int(i) % 4], **({} if te == '-' else {'tete': te}))
 PLUS = dict(fau=['vol', 'cor3', 'epi2', 'vol'], lou=['cor3', 'epi2', 'mas', 'vol'], cer=['vol', 'col', 'epi2', 'cor1'], sin=['cor3', 'cor2', 'bel', 'epi2', 'cor1'], rap=['epi2', 'lam', 'cor3'], bru=['cor2', 'epi2', 'pla'], cui=['cor3', 'lam', 'epi2', 'cor1'], lev=['epi2', 'cor3', 'col'], ser=['cor2', 'lam', 'cor3'], ois=['cor3', 'lam', 'cor1'], ins=['faux', 'cor3', 'epi'], cra=['cor3', 'cri', 'pla'], poi=['cor3', 'cri', 'dar'], rai=['epi2', 'cor3', 'lam'], med=['cor1', 'cor2', 'col'], spe=['fla', 'col', 'epi2'], vou=['epi2', 'cor3', 'lam'], dra=['col'])
 CORNE = {'cor1', 'cor2', 'cor3', 'bel', 'bois', 'col'}
 def fiche(n): # la forme finale gagne un attribut que les deux premières n'ont pas
-    if n in F and (192 <= n < 212 or 260 <= n < 266): return F[n], 3
+    if n in F and (192 <= n < 212 or 260 <= n < 266 or n > 313): return F[n], 3
     for s in (0, 1, 2):
         if n - s in F:
             f = F[n - s]
@@ -135,3 +137,4 @@ def fiche(n): # la forme finale gagne un attribut que les deux premières n'ont 
                 L = [q for q in PLUS[f['plan']] if q not in f['x'] and not (q in CORNE and CORNE & set(f['x']))]
                 if L: q = L[(n // 3) % len(L)]; f = {**f, 'x': [*f['x'], q]}
             return f, s
+F[314]['oeil'] = '#40e0ff'; F[315]['oeil'] = '#ffd040'; F[315]['vole'] = 1
