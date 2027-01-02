@@ -1,4 +1,5 @@
 // Lumivarn - données du jeu (univers original)
+import { FAM3, SUD, GROTTES, SIDE3, livraison } from './suite.js';
 export const ELEMENTS = [
   { name: 'Feu', color: '#ff6b35' }, { name: 'Eau', color: '#3aa0ff' }, { name: 'Herbe', color: '#54c04a' }, { name: 'Électrique', color: '#ffcf2e' }, { name: 'Terre', color: '#c08a55' },
   { name: 'Ombre', color: '#a274e0' }, { name: 'Glace', color: '#86e2f4' }, { name: 'Astral', color: '#ff93d2' }, { name: 'Robotique', color: '#a9b9cc' },
@@ -140,11 +141,11 @@ const addFam = base => ([names, body, el, st, sig, sty], i) => { const f = base 
   add(`s${f}`, sig, el[0], { ...ARCH[MELEE.has(sty) ? (f % 2 ? 0 : 5) : [1, 2, 3, 4, 6, 7][f % 6]], st: sty, sig: 1 });
   names.split(' ').forEach((name, s) => { const ra = rarityOf(f), k = [1, 1.18, 1.38][s] * RARITY[ra].k; SPECIES.push({ id: SPECIES.length, name, body, elems: s === 0 && el[0] !== 8 ? [el[0]] : el, family: f, stage: s, sig: `s${f}`, base: st.map(v => Math.round(v * k)), next: s < 2 ? { lvl: [18, 42][s], to: SPECIES.length + 1 } : null, rate: [0.9, 0.6, 0.35][s] * RARITY[ra].lamp, rarity: ra, ancient: false }); }); };
 const addAnc = (base, leg) => ([name, body, el, sig, sty], i) => { add(`s${base + i}`, sig, el[0], { cost: 5, min: 1, max: 5, pow: 92, aoe: 1, cd: 3, st: sty, sig: 1, big: 1 }); SPECIES.push({ id: SPECIES.length, name, body, elems: el, family: base + i, stage: 3, sig: `s${base + i}`, base: [165, 80, 76, 72], next: null, rate: i < leg ? .22 : .3, rarity: i < leg ? 4 : 5, ancient: true }); };
-FAM.forEach(addFam(0)); ANCIENTS.forEach(addAnc(100, 12)); FAM2.forEach(addFam(64)); ANCIENTS2.forEach(addAnc(120, 4)); FAM.push(...FAM2);
+FAM.forEach(addFam(0)); ANCIENTS.forEach(addAnc(100, 12)); FAM2.forEach(addFam(64)); ANCIENTS2.forEach(addAnc(120, 4)); FAM3.forEach(addFam(80)); FAM.push(...FAM2, ...FAM3);
 export const ANCIENT_BASE = 192, UNIQUE_BASE = 204;
 
 export const MAX_LEVEL = 200;
-export const xpNeed = l => Math.round(20 + l * l * 2.2);
+export const xpNeed = l => Math.round(20 + l * 12 + l * l * 2.2);
 export function learnset(sp) {
   const e = sp.elems[0], e2 = sp.elems[1], L = [[1, 'heurt'], [1, `a${e}`], [8, `b${e}`], [12, sp.sig], [16, `e${e}`], [22, `c${e}`], [34, `d${e}`], [60, `u${e}`]];
   if (e2 !== undefined) L.push([26, `a${e2}`], [30, `e${e2}`], [44, `c${e2}`], [90, `u${e2}`]); return L.sort((a, b) => a[0] - b[0]);
@@ -166,7 +167,7 @@ export const ITEMS = {
   spark: { name: 'Éclat de réveil', desc: 'Relève un Écho K.O. à la moitié de ses PV.', price: 400, revive: 1 }, essence: { name: 'Essence', desc: 'Sert à renforcer un Écho (+3 % par rang).', price: 300 },
 };
 
-// 20 zones, toutes avec une arène : 0 à 10 l'histoire, 11 à 15 les arènes libres, 16 à 19 le Livre II ; puis 10 donjons (20 à 29)
+// 25 zones, toutes avec une arène : 0 à 10 l'histoire, 11 à 15 les arènes libres, 16 à 19 le Livre II, 20 à 24 le sud ; puis 25 grottes
 const Z = (name, village, biome, el, lv, g, hi, a) => ({ name, village, biome, el, lv, g, hi, a });
 export const REGIONS = [
   Z('Clairval', 'Hameau de Clairval', 'prairie', [2, 3], 2, 'Dr Boom', "Mes expériences finissent toujours par un grand bruit. Reste à voir lequel de nous deux le fera !", 0),
@@ -183,21 +184,25 @@ export const REGIONS = [
   Z('Forêt Engloutie', 'Halte des Nénuphars', 'drowned', [1, 2], 26, 'Naëlis', "L'eau a tout pris, ici. Sauf moi. Elle a essayé deux fois.", null), Z('Ruines Mécaniques', 'Camp des Rouages', 'mecha', [8, 3], 36, 'Rouagor', "Mes machines ne dorment pas, ne mangent pas, et détestent perdre. Elles tiennent ça de moi.", null), Z('Jardins Suspendus', 'Belvédère', 'orchard', [2, 7], 66, 'Florane', "Une fleur a l'air fragile. Puis elle fend la pierre.", 7),
   Z('Désert de Verre', 'Oasis Claire', 'glass', [7, 4], 86, 'Mirajh', "Lequel de nous deux est le reflet ? Frappe, tu verras bien.", null), Z('Abysses Lumineux', 'Dernière Lampe', 'abyss', [1, 5], 97, 'Abyssia', "Tout finit par couler jusqu'à moi. Les bateaux, les secrets, les champions.", null),
   Z('Archipel des Nuées', 'Port-Zéphyr', 'cloud', [3, 7], 114, 'Zéphira', "Ici, on ne tombe pas : on rate le sol. Voyons si tu sais voler.", 68), Z('Récif Couronné', 'Corailbourg', 'coral', [1, 0], 126, 'Korrax', "Cent marées ont frappé ce récif. Il est toujours là. Fais mieux.", 69), Z('Vallée des Mille Chapeaux', 'Sous-Chapeau', 'fungi', [5, 2], 138, 'Mycéa', "Tout ce qui tombe ici repousse. Même les vaincus. Surtout les vaincus.", 70), Z('Cœur du Premier Feu', 'Veille-Aurore', 'ember', [0, 7], 152, 'Ashkaran', "J'ai allumé la première lampe du monde. Je vais éteindre la dernière. Assieds-toi, tu as fait un long chemin pour rien.", 71),
-  ...[['Crypte des Ronces', 'forest', 1, 20, 205], ["Orgue Noyé", 'drowned', 11, 32, 210], ['Gare Fantôme', 'mecha', 12, 42, 204], ['Gorge du Ver', 'canyon', 4, 55, 208], ['Hangar des Nuages', 'orchard', 13, 74, 206], ['Racines de Lune', 'star', 7, 88, 209], ['Labyrinthe des Reflets', 'glass', 14, 110, 207], ["Puits de l'Éclipse", 'abyss', 15, 140, 211], ['Bibliothèque Engloutie', 'coral', 17, 130, 264], ['Sablier Brisé', 'ember', 18, 155, 265]].map(([name, biome, zone, req, u]) => ({ name, village: name, biome, el: [], lv: req, req, zone, unique: u, dungeon: true })),
+  ...SUD.map(([name, village, biome, el, lv, g, hi]) => Z(name, village, biome, el, lv, g, hi, null)),
 ];
-REGIONS.forEach(r => { if (r.dungeon) r.el = REGIONS[r.zone].el; });
-export const LAST = 10, ZONES = 20, FREE = [11, 12, 13, 14, 15], BOOK2 = 16, FINAL = 19;
-const NEED = { 11: 2, 12: 3, 13: 6, 14: 8, 15: 9, 16: 10, 17: 16, 18: 17, 19: 18 };
+// une grotte par zone, numérotées à la suite des zones
+export const LAST = 10, ZONES = REGIONS.length, FREE = [11, 12, 13, 14, 15, 20, 21, 22, 23, 24], BOOK2 = 16, FINAL = 19, grotteDe = r => ZONES + r;
+REGIONS.push(...GROTTES.map(([name, unique], zone) => { const z = REGIONS[zone], req = z.lv + 6; return { name, village: name, biome: z.biome, el: z.el, lv: req, req, zone, unique, dungeon: true }; }));
+const NEED = { 11: 2, 12: 3, 13: 6, 14: 8, 15: 9, 16: 10, 17: 16, 18: 17, 19: 18, 20: 0, 21: 4, 22: 1, 23: 2, 24: 15 };
 // Chapitre de l'histoire -> zone, et inversement (les arènes libres n'ont pas de chapitre)
-export const chapZone = c => c <= LAST ? c : c + 5, zoneChap = r => r <= LAST ? r : r >= BOOK2 && r < ZONES ? r - 5 : -1;
+export const chapZone = c => c <= LAST ? c : c + 5, zoneChap = r => r <= LAST ? r : r >= BOOK2 && r <= FINAL ? r - 5 : -1;
 export const gateBoss = r => r === 0 || r >= ZONES ? -1 : r <= LAST ? r - 1 : NEED[r];
-export const canEnter = (seals, r) => { const b = gateBoss(r); return b < 0 || seals.includes(b); };
+// Une zone s'ouvre quand la brume est levée (boss battu) et que le dresseur a le niveau demandé. Une zone déjà visitée reste ouverte.
+export const tlNeed = r => { const z = REGIONS[r].dungeon ? REGIONS[r].zone : r; return z === 0 ? 1 : Math.max(2, Math.round(1 + REGIONS[z].lv / 6.2)) + (REGIONS[r].dungeon ? 1 : 0); }, sansBrume = (p, r) => { const b = gateBoss(r); return b < 0 || p.seals.includes(b); };
+export const canEnter = (p, r) => sansBrume(p, r) && ((p.tl || 1) >= tlNeed(r) || !!p.visited?.includes(r));
+export const RARE_TL = [1, 1, 5, 12]; // niveau de dresseur à partir duquel chaque rareté se montre dans les herbes
 export const foeRank = (r, boss) => { const q = REGIONS[r].lv / 10; return Math.min(boss ? 4 : 3, Math.floor(q * .35)); };
 export const regionLevel = r => [REGIONS[r].lv, REGIONS[r].lv + 5], arenaLevel = r => r === LAST ? 112 : r < LAST ? 7 + r * 10 : REGIONS[r].lv + (r === FINAL ? 13 : 8);
 const stageFor = lv => lv >= 42 ? 2 : lv >= 18 ? 1 : 0;
 export function wildPool(r) {
   const lv = regionLevel(r)[1], stage = stageFor(lv), el = REGIONS[r].el, out = [];
-  for (const sp of SPECIES) { if (sp.ancient) continue; const fam = FAM[sp.family][2], w = fam[0] === el[0] ? 5 : fam[0] === el[1] ? 4 : (sp.family * 7 + r * 5) % 13 < 2 ? 1 : 0; if (!w) continue; const q = w * RARITY[sp.rarity].w / 5; if (sp.stage === stage) out.push([sp.id, q * 2]); else if (sp.stage === stage - 1) out.push([sp.id, q * 1.2]); }
+  for (const sp of SPECIES) { if (sp.ancient) continue; const zone = REGIONS[r].dungeon ? REGIONS[r].zone : r, home = FAM[sp.family][6], fam = FAM[sp.family][2], w = home ? (home.includes(zone) ? 9 : 0) : fam[0] === el[0] ? 5 : fam[0] === el[1] ? 4 : (sp.family * 7 + r * 5) % 13 < 2 ? 1 : 0; if (!w) continue; const q = w * RARITY[sp.rarity].w / 5; if (sp.stage === stage) out.push([sp.id, q * 2]); else if (sp.stage === stage - 1) out.push([sp.id, q * 1.2]); }
   return out;
 }
 export const teamPool = (els, lvl) => SPECIES.filter(x => !x.ancient && els.includes(x.elems[0]) && x.stage === stageFor(lvl));
@@ -363,10 +368,13 @@ const SIDE = [
   [['Mycologue Agathe', 'Comestible ou presque', 'find', 6, "Six spécimens inconnus. Je les goûte, tu notes. S'il te plaît, note vite.", "Le quatrième voit l'avenir. Il paraît que tu vas marcher encore longtemps."], ['Conteur Spore', "L'histoire qui repousse", 'catch', 5, "Je commence une histoire, la vallée la finit. Amène-moi des oreilles neuves.", "Ils ont applaudi avec les antennes. Meilleur public de ma vie."], ['Jardinier Humus', 'Ce qui mange le bois mort', 'beat', 15, "Ils dévorent les vivants aussi, maintenant. Explique-leur la différence.", "Ils ont compris. L'un d'eux s'est excusé auprès d'un tronc."], ['Petite Girolle', 'Cache-cache sans fin', 'find', 7, "J'ai trop bien caché mes sept billes. Je suis très forte. C'est un problème.", "Sept ! Je vais les recacher. Ailleurs. Mieux."]],
   [['Veilleuse Aube', 'Garder la nuit', 'beat', 18, "Il n'y a plus de nuit, ici. Les gens n'arrivent plus à dormir. Calme les plus brillants.", "J'ai vu une étoile. Une seule. J'ai réveillé tout le monde pour la montrer."], ['Forgeron Brasier', "L'enclume du début", 'find', 6, "Mon enclume a servi à faire le premier clou du monde. Il me manque six éclats pour la réparer.", "Le deuxième clou du monde. Tiens, il est pour toi."], ['Ancienne Éteigneuse', 'Rallumer', 'find', 7, "J'en ai éteint mille. Je voudrais en rallumer sept avant de me reposer.", "Sept petites lampes. De loin, on dirait que quelqu'un rentre à la maison."], ['Enfant du Matin', 'Un nom pour chacun', 'catch', 5, "Les Échos d'ici n'ont pas encore de nom. Ils sont trop neufs. On leur en donne un ?", "Celui-là s'appelle Encore. Celui-là s'appelle Peut-être. Et lui, c'est Gérard."]],
 ];
+SIDE.push(...SIDE3);
 export const QUESTS = [];
 SIDE.forEach((l, r) => {
   const t = r < 2 ? 'lantern' : [2, 3, 4, 5, 6, 11, 12].includes(r) ? 'lantern2' : 'lantern3', po = t === 'lantern' ? 'potion' : t === 'lantern2' ? 'potion2' : 'potion3', lv = REGIONS[r].lv;
   l.forEach(([who, title, kind, n, text, thanks], i) => QUESTS.push({ id: `${r}s${i}`, r, i, who, kind, n, title, text, thanks, reward: { money: 120 + lv * 26 + n * 12, ...[{ [t]: 4 }, { [po]: 4 }, { essence: 3 + Math.floor(lv / 20) }, { [t]: 3, essence: 3 + Math.floor(lv / 15) }][i] } }));
+  // la suite : chaque habitant confie une livraison pour le suivant, une fois le sceau de la zone gagné
+  l.forEach(([who], i) => { const b = (i + 1) % 4, v = livraison(r, i, who, l[b][0]); QUESTS.push({ id: `${r}p${i}`, r, i, who, kind: 'porte', n: 1, vers: b, chez: l[b][0], apres: `${r}s${i}`, ...v, reward: { money: 200 + lv * 30, essence: 2 + Math.floor(lv / 25), [po]: 2 } }); });
   if (REGIONS[r].a !== null) QUESTS.push({ id: `${r}c`, r, i: 4, who: 'Ermite Théobald', kind: 'ancient', n: 3, title: `L'Ancien de ${REGIONS[r].name}`, text: `Un Ancien dort ici : ${SPECIES[ANCIENT_BASE + REGIONS[r].a].name}. Trouve trois fragments lumineux, bats le boss de la zone, puis présente-toi à l'autel.`, thanks: "Il t'a regardé dans les yeux. Il ne fait jamais ça.", reward: { lantern3: 2, essence: 8 } });
 });
 // ---------- rencontres ----------
@@ -395,9 +403,9 @@ const dexN = p => Object.values(p.dex).filter(v => v === 2).length, doneN = p =>
 export const FEATS = [
   ...[[5, 'Premières lueurs', R_(300)], [25, 'Chasseur d\'Échosphères', R_(1500, { lantern2: 5 })], [60, 'Carnet bien rempli', R_(4000, { lantern3: 3 })], [120, 'Grand naturaliste', R_(12000, { lantern3: 8 })], [200, 'Mémoire vivante', R_(30000, { essence: 40 })], [SPECIES.length, 'Plus un seul blanc', R_(99999, { essence: 99 })]].map(([n, t, r], i) => ({ id: 'dex' + i, t, d: `Apprivoiser ${n} espèces différentes`, f: dexN, n, r })),
   ...[[10, 'Échauffement', R_(300)], [50, 'Habitué des herbes hautes', R_(1500, { potion2: 5 })], [200, 'Infatigable', R_(8000, { essence: 15 })], [500, 'Légende des sentiers', R_(25000, { essence: 40 })]].map(([n, t, r], i) => ({ id: 'win' + i, t, d: `Gagner ${n} combats`, f: p => st_(p, 'win'), n, r })),
-  ...[[1, 'Un premier sceau', R_(500)], [5, 'La brume recule', R_(3000, { lantern2: 5 })], [11, 'Gardien du Grand Feu', R_(15000, { lantern3: 5 })], [16, 'Maître des arènes libres', R_(25000, { essence: 30 })], [20, 'Les vingt sceaux', R_(60000, { essence: 60 })]].map(([n, t, r], i) => ({ id: 'seal' + i, t, d: `Obtenir ${n} sceau${n > 1 ? 'x' : ''} d'arène`, f: p => p.seals.length, n, r })),
+  ...[[1, 'Un premier sceau', R_(500)], [5, 'La brume recule', R_(3000, { lantern2: 5 })], [11, 'Gardien du Grand Feu', R_(15000, { lantern3: 5 })], [16, 'Maître des arènes libres', R_(25000, { essence: 30 })], [20, 'Les vingt sceaux', R_(60000, { essence: 60 })], [25, "Tous les sceaux de l'archipel", R_(90000, { essence: 90 })]].map(([n, t, r], i) => ({ id: 'seal' + i, t, d: `Obtenir ${n} sceau${n > 1 ? 'x' : ''} d'arène`, f: p => p.seals.length, n, r })),
   ...[[5, 'Coup de main', R_(800)], [25, 'On parle de toi', R_(5000, { potion3: 3 })], [60, 'Toujours là pour aider', R_(20000, { essence: 25 })], [QUESTS.length, 'Plus personne à aider', R_(60000, { essence: 60 })]].map(([n, t, r], i) => ({ id: 'quest' + i, t, d: `Terminer ${n} quêtes annexes`, f: doneN, n, r })),
-  ...[[1, "L'appel du portail", R_(2000, { lantern3: 2 })], [5, 'Chasseur de merveilles', R_(15000, { essence: 20 })], [10, 'Collection impossible', R_(50000, { essence: 50 })]].map(([n, t, r], i) => ({ id: 'uniq' + i, t, d: `Apprivoiser ${n} Écho${n > 1 ? 's' : ''} unique${n > 1 ? 's' : ''}`, f: p => p.uniq.length, n, r })),
+  ...[[1, "L'appel du portail", R_(2000, { lantern3: 2 })], [5, 'Chasseur de merveilles', R_(15000, { essence: 20 })], [10, 'Collection impossible', R_(50000, { essence: 50 })], [25, 'Tout au fond de chaque grotte', R_(99999, { essence: 99 })]].map(([n, t, r], i) => ({ id: 'uniq' + i, t, d: `Apprivoiser ${n} Écho${n > 1 ? 's' : ''} unique${n > 1 ? 's' : ''}`, f: p => p.uniq.length, n, r })),
   ...[[1, "Face à l'Ancien", R_(3000, { lantern3: 2 })], [8, "Le cercle s'agrandit", R_(20000, { essence: 25 })], [16, 'Seize autour de la flamme', R_(60000, { essence: 60 })]].map(([n, t, r], i) => ({ id: 'anc' + i, t, d: `Rallier ${n} Ancien${n > 1 ? 's' : ''}`, f: p => p.ancients.length, n, r })),
   ...[[5, 'Premières marches', R_(4000, { essence: 8 })], [15, 'Le vertige', R_(20000, { essence: 25 })], [30, 'Au-dessus des nuages', R_(80000, { essence: 80 })]].map(([n, t, r], i) => ({ id: 'tour' + i, t, d: `Atteindre l'étage ${n} de la Tour des Échos`, f: p => p.tower || 0, n, r })),
   ...[[50, 'Un vrai compagnon', R_(2000)], [100, 'Inséparables', R_(10000, { essence: 15 })], [200, 'Sommet du monde', R_(60000, { essence: 60 })]].map(([n, t, r], i) => ({ id: 'lvl' + i, t, d: `Avoir un Écho de niveau ${n}`, f: p => Math.max(0, ...p.box.map(c => c.lvl)), n, r })),

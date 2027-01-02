@@ -1,5 +1,5 @@
 // Sols : jonctions arrondies et fondues entre herbe, chemin, pierre, rivage et régions voisines. Brume : nappe douce et mouvante.
-import { T, W, H, ZH, RW, hash, regionCell } from '/shared/world.js';
+import { T, W, H, ZH, IY, RW, hash, regionCell } from '/shared/world.js';
 const mk = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, N = 16, lis = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export function bruit(x, y, s) { const ix = Math.floor(x), iy = Math.floor(y), a = x - ix, b = y - iy, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), p = hash(ix, iy, s), q = hash(ix + 1, iy, s), r = hash(ix, iy + 1, s), t = hash(ix + 1, iy + 1, s); return (p + (q - p) * u) * (1 - v) + (r + (t - r) * u) * v; }
 const EAU = new Set([T.WATER, T.BRIDGE, T.BRIDGE2]), DOUX = new Map();
@@ -34,8 +34,20 @@ export function peindreSol(q, S, CS, cx, cy, { world, tex, biomeOf, STONE, ROAD 
     const b = biomeOf(X0 + 4, Y0 + 4); pose(q, masque(k => lis(.44, .52, B[k] + n1[k] * .7), moyenne(tex(`${b}_p`), .56)), 'destination-over'); const ec = k => Math.max(E[k], B[k]) + n1[k] * 1.3; pose(q, masque(k => .78 * lis(.35, .42, ec(k)), [236, 250, 255]), 'destination-over'); pose(q, masque(k => .26 * lis(.14, .34, ec(k)), [214, 246, 255]), 'destination-over');
   }
 }
+// Parois de grotte : bords naturels, hauteur de roche éclairée, sommet dans le noir. Peint par-dessus le sol, avec les mêmes courbes.
+const TEINTE = { roche: [[74, 62, 92], [26, 20, 40]], glace: [[96, 140, 176], [24, 40, 66]], lave: [[92, 54, 52], [30, 14, 22]], tombe: [[196, 146, 88], [52, 34, 26]] };
+export const styleGrotte = b => ['desert', 'pharaon'].includes(b) ? 'tombe' : ['snow', 'ice', 'banquise', 'cloud'].includes(b) ? 'glace' : ['ash', 'ember', 'canyon'].includes(b) ? 'lave' : 'roche';
+export function peindreParois(q, S, CS, cx, cy, { world, tex, biomeOf }) {
+  const X0 = cx * CS, Y0 = cy * CS, G = CS + 6, M = CS * N + 2, L = CS * S, o = new Float32Array(G * G); let un = false; for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const m = world.at(X0 + i - 3, Y0 + j - 3) === T.WALL || Y0 + j - 3 < ZH; o[j * G + i] = m ? 0 : 1; un ||= m; } if (!un) return;
+  const st = styleGrotte(biomeOf(X0 + 4, Y0 + 4)), dr = st === 'tombe', [cl, no] = TEINTE[st], F = (x, y) => { const u = x - .5, v = y - .5, a = Math.round(u), b = Math.round(v), f = u - a, h = v - b, A = [.5 * (.5 - f) ** 2, .75 - f * f, .5 * (.5 + f) ** 2], B = [.5 * (.5 - h) ** 2, .75 - h * h, .5 * (.5 + h) ** 2]; let r = 0; for (let m = 0; m < 3; m++) for (let n = 0; n < 3; n++) r += (o[(b + m + 2) * G + a + n + 2] ?? 0) * A[n] * B[m]; return r; };
+  const c = mk(M), x = c.getContext('2d'), d = x.createImageData(M, M), HT = .95; for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
+    const px = (i - .5) / N, py = (j - .5) / N, gx = X0 + px, gy = Y0 + py, w = dr ? 0 : (bruit(gx / .9, gy / .9, 331) - .5) * .2 + (bruit(gx * 3, gy * 3, 332) - .5) * .07, s = F(px, py) + w, k = (j * M + i) * 4, mur = 1 - lis(.47, .53, s); if (mur <= 0) { const om = 1 - lis(.5, .9, s); d.data.set([14, 8, 26, om * 150], k); continue; }
+    let p = 0; for (let n = 1; n <= 6; n++) if (F(px, Math.min(CS + 2, py + n * HT / 6)) + w > .6) { p = 1 - (n - 1) / 6; break; } // p : hauteur vue sur la paroi, 1 au pied
+    const br = dr ? ((Math.floor(gy * 3) * .5 + gx * 1.5) % 1 < .06 || (gy * 3) % 1 < .12 ? .72 : 1) : .78 + .44 * bruit(gx * 1.6, gy * 3.4, 333) + .2 * (bruit(gx * 5, gy * 6, 334) - .5), lu = p ? br * (.55 + .5 * (1 - p)) : .8 + .3 * bruit(gx / 2, gy / 2, 335), C = p ? cl : no, arete = p && p < .2 ? 1.35 : 1; const loin = p ? 1 : lis(.02, .42, s); d.data.set([7 + (C[0] * lu * arete - 7) * loin, 4 + (C[1] * lu * arete - 4) * loin, 14 + (C[2] * lu * arete - 14) * loin, mur * 255], k); }
+  x.putImageData(d, 0, 0); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(c, -S / N, -S / N, M * S / N, M * S / N);
+}
 // cases où l'eau doit être peinte : l'eau et ses voisines, car la berge est arrondie
-let MOU = null; export function mouille(world, x, y) { if (!MOU) { MOU = new Uint8Array(W * H); for (let b = 0; b < ZH; b++) for (let a = 0; a < W; a++) if (EAU.has(world.t[b * W + a])) for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const X = a + i, Y = b + j; if (X >= 0 && Y >= 0 && X < W && Y < H) MOU[Y * W + X] = 1; } } return x < 0 || y < 0 || x >= W || y >= H || MOU[y * W + x]; }
+let MOU = null; export function mouille(world, x, y) { if (!MOU) { MOU = new Uint8Array(W * H); for (let b = 0; b < IY; b++) for (let a = 0; a < W; a++) if (EAU.has(world.t[b * W + a])) for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const X = a + i, Y = b + j; if (X >= 0 && Y >= 0 && X < W && Y < H) MOU[Y * W + X] = 1; } } return x < 0 || y < 0 || x >= W || y >= H || MOU[y * W + x]; }
 // ---------- brume ----------
 // distance signée (en cases) à la zone fermée la plus proche : positive dehors, négative dedans. Les zones du bord s'étendent à l'infini.
 function rect(r) { const [a, b] = regionCell(r), I = 1e6; return [a ? a * RW : -I, b ? b * RW : -I, a * RW + RW >= W ? I : a * RW + RW, b * RW + RW >= ZH ? I : b * RW + RW]; }

@@ -1,0 +1,42 @@
+// Combats vivants : chaque Écho est posé sur une toile souple qui respire, penche la tête, remue la queue et cligne des yeux. Fumée en volume pour les entrées.
+const VS = `#version 300 es
+in vec2 p; out vec2 q; uniform float t, graine, att, mal, vole, dos; uniform vec4 tete, corps;
+void main(){
+  q = p; vec2 d = vec2(0.); float w = clamp(1. - p.y, 0., 1.2), s = t + graine * 7.; vec2 T = tete.xy, C = corps.xy; float sens = T.x < C.x ? -1. : 1.;
+  float souffle = sin(s * 2.1); vec2 e = (p - C) / max(corps.zw, vec2(.05)); float gc = exp(-dot(e, e) * .7); d += (p - C) * gc * .045 * souffle; d.y -= w * .014 * souffle;
+  d.x += sin(s * 1.05) * .012 * w * w;
+  vec2 h = (p - T) / max(tete.zw * 1.5, vec2(.06)); float gh = exp(-dot(h, h) * .8); vec2 cou = mix(T, C, .45); float a = (.075 * sin(s * .83) + .05 * sin(s * 2.1 + .9) + att * .16 - mal * .22 * sin(t * 46.)) * sens; vec2 r = p - cou; d += gh * (vec2(r.x * cos(a) - r.y * sin(a), r.x * sin(a) + r.y * cos(a)) - r); d.y += gh * .016 * sin(s * 2.1 + 1.1);
+  float k = (C.x - p.x) * sens / max(corps.z, .05), q2 = smoothstep(.6, 2.2, k); d.y += q2 * .05 * sin(s * 2.7 - k * 1.3); d.x += q2 * .02 * cos(s * 2.3 - k);
+  float al = smoothstep(.3, 1.6, (C.y - p.y) / max(corps.w, .05)) * (1. - gh); d.x += al * (.016 + .02 * vole) * sin(s * (2.6 + vole * 5.) + p.y * 7.); d.y += al * (.008 + .035 * vole) * sin(s * (2.2 + vole * 5.5) + p.x * 5.);
+  d.x += sens * att * .07 * w * w - sens * mal * .05 * w; gl_Position = vec4((p + d - .5) * 2. / 1.5 * vec2(1., -1.), 0., 1.); }`;
+const FS = `#version 300 es
+precision highp float; in vec2 q; out vec4 o; uniform sampler2D im; uniform vec4 y0, y1; uniform vec3 lid; uniform float clin;
+void oeil(vec4 y, inout vec4 c){ if (y.z <= 0. || clin <= 0.) return; vec2 e = (q - y.xy) / (y.zw * vec2(.88, .88)); float d = dot(e, e); if (d > 1.) return; float b = clin * 2. - 1.; if (e.y < b) { vec3 k = min(vec3(1.), lid * 1.2) * (1.06 - .14 * smoothstep(-.6, 1., e.y)); k = mix(k, vec3(.13, .08, .2), smoothstep(.2, .06, b - e.y) * smoothstep(1., .5, abs(e.x))); c.rgb = mix(c.rgb, k * c.a, smoothstep(1., .7, d)); } }
+void main(){ if (q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1.) { o = vec4(0.); return; } vec4 c = texture(im, q); oeil(y0, c); oeil(y1, c); o = c; }`;
+// fumée : volume parcouru rayon par rayon, éclairé d'en haut, teinté par la lueur de la sphère
+const VF = `#version 300 es
+in vec2 p; out vec2 q; void main(){ q = p * 4. - 2.; gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
+const FF = `#version 300 es
+precision highp float; in vec2 q; out vec4 o; uniform float age, t; uniform vec3 lueur;
+float h(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(h(i), h(i + vec3(1, 0, 0)), f.x), mix(h(i + vec3(0, 1, 0)), h(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h(i + vec3(0, 0, 1)), h(i + vec3(1, 0, 1)), f.x), mix(h(i + vec3(0, 1, 1)), h(i + 1.), f.x), f.y), f.z); }
+float fb(vec3 p){ return n(p) * .55 + n(p * 2.1 + 3.) * .28 + n(p * 4.3 + 7.) * .17; }
+float R; float dens(vec3 p){ vec3 c = p - vec3(0., -.35 + age * .55, 0.); c.y *= 1.25; float r = length(c), b = fb(p * 2.1 + vec3(0., -t * .9, t * .25)) ; float anneau = length(vec2(length(p.xz) - R * 1.25, p.y + .95)) - .2 - age * .12; float v = max((R - r) * 1.5 + (b - .5) * 2.1, (-anneau) * 2.6 + (b - .55) * 1.5); return clamp(v, 0., 1.) * (1. - smoothstep(.45, 1., age) * (1.15 - b * .5)); }
+void main(){ R = .25 + 1.0 * (1. - pow(1. - min(1., age * 2.1), 3.)); vec3 ro = vec3(q.x, -q.y, -2.2), rd = normalize(vec3(q * vec2(.16, -.16), 1.)); vec3 L = normalize(vec3(-.45, .85, -.4)); vec3 col = vec3(0.); float al = 0., z = .9 + h(vec3(gl_FragCoord.xy, t)) * .1;
+  for (int i = 0; i < 26; i++) { vec3 p = ro + rd * z; float d = dens(p); if (d > .01) { float s = clamp(d - dens(p + L * .32), -.2, 1.); vec3 c = mix(vec3(.5, .46, .66), vec3(1., .985, .96), clamp(.42 + s * 1.5 + p.y * .2, 0., 1.)); c += lueur * exp(-length(p + vec3(0., .55, 0.)) * 2.4) * (1.5 - age * 1.5); float a = d * .34; col += (1. - al) * a * c; al += (1. - al) * a; if (al > .97) break; } z += .105; }
+  al *= smoothstep(2., 1.55, length(q)); o = vec4(col * smoothstep(2., 1.55, length(q)), al); }`;
+const TAILLE = 720, FUM = 340;
+export class Vivant {
+  constructor() { const cv = this.cv = document.createElement('canvas'); cv.width = cv.height = TAILLE; const g = this.g = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, depth: false, preserveDrawingBuffer: false }); if (!g) return; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; }); cv.addEventListener('webglcontextrestored', () => this.init()); try { this.init(); } catch (e) { console.warn('vivant', e.message); } }
+  init() {
+    const g = this.g, prog = (v, f) => { const p = g.createProgram(); for (const [k, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const h = g.createShader(k); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(h)); g.attachShader(p, h); } g.bindAttribLocation(p, 0, 'p'); g.linkProgram(p); const u = {}; for (let i = 0; i < g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i++) { const n = g.getActiveUniform(p, i).name; u[n] = g.getUniformLocation(p, n); } return { p, u }; };
+    this.A = prog(VS, FS); this.F = prog(VF, FF); const N = 26, v = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = i / N, b = j / N, c = (i + 1) / N, d = (j + 1) / N; v.push(a, b, c, b, a, d, c, b, c, d, a, d); } this.n = v.length / 2; g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array(v), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); this.T = new Map(); this.ok = true;
+  }
+  texture(im) { const o = this.T.get(im.src), g = this.g; if (o) return o; const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); g.generateMipmap(g.TEXTURE_2D); for (const [a, b] of [[g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, a, b); if (this.T.size > 24) { const [k, x] = this.T.entries().next().value; g.deleteTexture(x); this.T.delete(k); } this.T.set(im.src, t); return t; }
+  // rend une toile 1,5 fois plus grande que l'image, centrée : à dessiner de -25 % à 125 %
+  poser(im, rig, now, o) {
+    if (!this.ok || !rig || !im.complete || !im.naturalWidth) return null; const g = this.g, { p, u } = this.A, w = Math.min(TAILLE, im.naturalWidth * 1.5 * 1.25 | 0), h = Math.min(TAILLE, im.naturalHeight * 1.5 * 1.25 | 0); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } g.viewport(0, 0, w, h); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.useProgram(p); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.texture(im)); g.uniform1i(u.im, 0);
+    const t = now / 1000, c = (t + o.graine * 1.7) % 4.3, clin = o.ko ? 1 : c < .22 ? Math.sin(c / .22 * Math.PI) : c > .42 && c < .58 && o.graine % 3 === 0 ? Math.sin((c - .42) / .16 * Math.PI) : 0; g.uniform1f(u.t, t % 3600); g.uniform1f(u.graine, o.graine); g.uniform1f(u.att, o.att || 0); g.uniform1f(u.mal, o.mal || 0); g.uniform1f(u.vole, o.vole ? 1 : 0); g.uniform4fv(u.tete, rig.t); g.uniform4fv(u.corps, rig.c); g.uniform1f(u.clin, clin); const y = rig.y || []; g.uniform4fv(u.y0, y[0] || [0, 0, 0, 0]); g.uniform4fv(u.y1, y[1] || [0, 0, 0, 0]); const l = rig.l || '#888888'; g.uniform3f(u.lid, ...[1, 3, 5].map(i => parseInt(l.slice(i, i + 2), 16) / 255)); g.drawArrays(g.TRIANGLES, 0, this.n); return this.cv;
+  }
+  fumee(age, now, lueur) { if (!this.ok || age <= 0 || age >= 1) return null; const g = this.g, { p, u } = this.F; if (this.cv.width !== FUM || this.cv.height !== FUM) { this.cv.width = FUM; this.cv.height = FUM; } g.viewport(0, 0, FUM, FUM); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.useProgram(p); g.uniform1f(u.age, age); g.uniform1f(u.t, now / 1000 % 600); g.uniform3fv(u.lueur, lueur); g.drawArrays(g.TRIANGLES, 0, this.n); return this.cv; }
+}

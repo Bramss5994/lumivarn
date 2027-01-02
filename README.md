@@ -1,6 +1,6 @@
 # Lumivarn : les Échos de l'archipel
 
-Jeu PC original de créatures à collectionner, en 2D vue de dessus : 266 Échos, 9 types, 20 zones avec arène, 10 donjons, une histoire à choix, des combats classiques au tour par tour, des villages et des châteaux où l'on entre. Jeu solo, sans compte ni connexion.
+Jeu PC original de créatures à collectionner, en 2D vue de dessus : 314 Échos, 9 types, 25 zones avec arène (désert et pyramides, neige, mer), 25 grottes, une histoire à choix, des combats classiques au tour par tour, des villages et des châteaux où l'on entre. Jeu solo, sans compte ni connexion.
 
 ## Installer
 
