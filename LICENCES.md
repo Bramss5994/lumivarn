@@ -19,3 +19,7 @@ Moteur 3D du monde (`client/trois.js`). Copyright © 2010-2026 three.js authors.
 ## Polices
 
 Press Start 2P (CodeMan38) et Jersey 10 (Sarah Cadigan-Fried), licence SIL Open Font License 1.1, intégrées dans `client/police.css`.
+
+## Voix du récit
+
+Voix de synthèse Piper `fr_FR-upmc-medium`, entraînée sur les données UPMC Pierre (https://github.com/marytts/upmc-pierre-data), licence CC BY-SA 4.0. Hauteur et débit modifiés ; l'enregistrement `assets/t/recit.json` est partagé sous la même licence.

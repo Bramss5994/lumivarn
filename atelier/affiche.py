@@ -72,5 +72,28 @@ def menu():
         for a_,b_ in ((0,-1),(0,1),(1,0),(-1,0)): im[Y+b_,X+a_]=c_
         im[Y,X]=hx('#f8c030')
     return im
+def scene(ciel, hz, astre, cretes, sol, seed=1, nuages=None, etoiles=0, eau=None, arbres=None, pyr=None):
+    W,H=520,216; x,y,T=toile(W,H); im=rampe(1-y/hz,ciel,T); r=np.random.default_rng(seed)
+    for _ in range(etoiles): X,Y=int(r.integers(0,W)),int(r.random()**1.4*hz*.8); im[Y,X]=hx('#fffbe8' if r.random()<.5 else '#a8b8f0'); r.random()<.1 and im.__setitem__((Y,min(W-1,X+1)),hx('#c8d0f8'))
+    if astre: ax,ay,R,c1,c2=astre; d=np.hypot(x-ax,(y-ay)*1.25); g=np.clip(1-d/(R*6),0,1); m=(g*.9+T*.5>.42)&(y<hz); im[m]=im[m]*.55+hx(c2)*.45; d=np.hypot(x-ax,y-ay); im[d<R]=hx(c1); m=(d<R)&(np.hypot(x-ax-R*.3,y-ay+R*.25)>R*.95); im[m]=hx(c1)*.82+hx(c2)*.18
+    for s_,yy,A,C in nuages or []: n=b2(x,y*3.2,s_,.014,5); v=n*np.exp(-((y-yy)/A)**2)*1.9-.62; m=(v+T*.16>.12)&(y<hz); c=rampe(v*1.5,C,T); im[m]=c[m]
+    if eau: m=y>=hz; w=rampe(.95-(y-hz)/(H-hz)+.2*np.exp(-((x-(astre[0] if astre else 260))/40)**2)+.1*np.sin(y*2.1+np.sin(x*.11+y)*2),eau,T); im[m]=w[m]
+    for k,(s_,b,A,f,C) in enumerate(cretes):
+        t=b-A*np.clip(bruit(x,s_,5,f)*1.7-.55,0,1); m=y>t; n=b2(x,y*1.6,s_+1,.06); gr=np.gradient(t,axis=1); c=rampe(.75+gr*.45-(y-t)/60+(n-.5)*.55,C,T); m&=(y<hz+2) if eau else True; im[m]=c[m]; e=(y>t)&(y<t+1.2)&m; im[e]=hx(C[-1])
+        if arbres and k==arbres[0]:
+            for _ in range(arbres[1]): X=int(r.integers(0,W)); sapin(im,X,int(t[0][X])+4+int(r.integers(0,8)),int(r.integers(arbres[2],arbres[3])),arbres[4],r)
+        if pyr and k==pyr[0]:
+            for px_,h_ in pyr[1]:
+                for j in range(h_):
+                    Y=int(t[0][px_])+4-h_+j; w=j*1.05; xs=np.arange(int(px_-w),int(px_+w)+1); xs=xs[(xs>=0)&(xs<W)]; im[Y,xs[xs<px_+w*.25]]=hx(pyr[2][0] if j%5 else pyr[2][1]); im[Y,xs[xs>=px_+w*.25]]=hx(pyr[2][2])
+    if sol: s_,b,C=sol; t=b-6*(bruit(x,s_,3,.02)*2-1); n=b2(x,y,s_+1,.1); c=rampe(.7-(y-t)/62+(n-.5)*.75,C,T); m=y>t; im[m]=c[m]; e=(y>t)&(y<t+1.3); im[e]=hx(C[-1])
+    return im
+SC=dict(
+ nuit=dict(ciel=['#3a3a78','#282860','#1a1a4a','#100f34','#080820'],hz=150,astre=(400,42,13,'#f8f4d8','#8890d0'),etoiles=150,cretes=[(61,140,40,.012,['#12122e','#1c1c44','#2a2c5c']),(62,160,26,.018,['#0a1420','#102430','#1c3c44'])],sol=(63,172,['#060c10','#0c1a1c','#16302c','#2a5040']),arbres=(1,40,14,30,['#1c4048','#102830','#081418']),seed=3),
+ foret=dict(ciel=['#f8f0b0','#b8e088','#68b870','#388068','#205058'],hz=150,astre=(150,60,16,'#fffce0','#f8f8a0'),cretes=[(71,130,34,.015,['#306848','#4c9058','#78b868']),(72,158,24,.02,['#184834','#287040','#48a048'])],sol=(73,172,['#103020','#1c5430','#349044','#70c850']),arbres=(0,70,26,56,['#58a858','#2c7848','#184c38']),seed=4),
+ mer=dict(ciel=['#fff0c0','#a8e8f0','#58c0e8','#3088d0','#1c58a8'],hz=104,astre=(360,40,13,'#ffffff','#f8f8d0'),nuages=[(12,34,14,['#a8d8f0','#d0f0f8','#ffffff','#ffffff'])],cretes=[(81,106,22,.02,['#3878a0','#5098b0','#80c0c0'])],sol=None,eau=['#0c2c68','#144890','#1c70b8','#38a0d8','#80d8f0','#e8fcff'],seed=5),
+ desert=dict(ciel=['#ffe8b0','#ffb868','#f08050','#b84c60','#602858'],hz=150,astre=(260,84,20,'#fff8d8','#ffd070'),cretes=[(91,150,26,.01,['#a85038','#d07848','#f0a860']),(92,172,22,.014,['#98502c','#cc803c','#f0b860'])],sol=(93,182,['#7c3c24','#b06830','#dca048','#f8d880']),pyr=(0,[(130,52),(205,34),(400,66)],['#f8c878','#e0a050','#a85c38']),seed=6),
+ brume=dict(ciel=['#9898b0','#70708c','#4c4c6c','#30304c','#1c1c30'],hz=150,astre=(300,50,14,'#c8c8d8','#9090a8'),nuages=[(14,60,26,['#585870','#707088','#9090a4']),(15,110,22,['#606078','#848498','#a8a8b8'])],cretes=[(61,140,40,.012,['#3c3c54','#505068','#686880']),(62,162,26,.018,['#2c2c40','#3c3c54','#54546c'])],sol=(63,176,['#1c1c2c','#2c2c40','#404058','#5c5c74']),arbres=(1,36,14,30,['#4c4c64','#38384c','#242434']),seed=3))
 if __name__=='__main__':
     o=sys.argv[1]; Image.fromarray(or_().clip(0,255).astype('uint8')).save(o+'/or.webp',lossless=True,method=6); Image.fromarray(menu().clip(0,255).astype('uint8')).save(o+'/pre.webp',lossless=True,method=6)
+    for k,v in SC.items(): Image.fromarray(scene(**v).clip(0,255).astype('uint8')).save(f'{o}/{k}.webp',lossless=True,method=6)

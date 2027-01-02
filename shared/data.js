@@ -29,6 +29,18 @@ KIT.forEach((k, e) => {
   add(`c${e}`, k[2], e, { cost: 4, min: 2, max: 5, pow: 46, aoe: 1, cd: 2, st: st[2] }); add(`d${e}`, k[3], e, { cost: 5, min: 1, max: 4, pow: 100, cd: 3, st: st[3] });
   add(`e${e}`, k[4], e, { cost: 3, min: ally ? 0 : 1, max: 4, pow: ally ? 0 : 20, cd: 2, side: ally ? 'ally' : 'enemy', fx, st: st[4] }); add(`u${e}`, k[6], e, { cost: 6, min: 1, max: 5, pow: 118, aoe: 1, cd: 5, st: st[5], big: 1 });
 });
+// Techniques apprises plus tard : vive (niv. 5), tenace (28), lourde (50), de zone (75), interdite (110), ultime (150)
+const KIT2 = [
+  ['Étincelle vive', 'Morsure de braise', 'Poing du volcan', 'Mer de lave', 'Cœur du soleil', 'Dernier jour du feu', { t: 'burn', v: 1 }, 'orb slash charge wave nova nova'],
+  ['Jet salé', 'Étreinte glauque', 'Marteau des marées', 'Mousson', 'Œil de la fosse', 'Le grand Déluge', { t: 'mp', v: -2, n: 2 }, 'orb vortex charge rain vortex wave'],
+  ['Feuille filante', 'Sève collante', 'Tronc bélier', 'Forêt en marche', 'Racine-monde', 'Printemps absolu', { t: 'mp', v: -2, n: 2 }, 'slash vines charge vines vines nova'],
+  ['Pichenette statique', 'Poil hérissé', 'Foudre-marteau', 'Orage en cage', 'Ligne à haute tension', 'Colère du ciel', { t: 'ap', v: -2, n: 1 }, 'bolt smoke charge rain beam bolt'],
+  ['Jet de gravier', 'Sable aveuglant', 'Coup de bélier', 'Avalanche', 'Faille ouverte', 'Naissance d\'une montagne', { t: 'ap', v: -2, n: 1 }, 'orb smoke charge quake quake quake'],
+  ['Ombre rapide', 'Murmure noir', 'Faux du soir', 'Nuée de corbeaux', 'Éclipse privée', 'Le monde sans lampe', { t: 'ap', v: -2, n: 1 }, 'slash smoke slash rain vortex vortex'],
+  ['Flocon tranchant', 'Haleine bleue', 'Masse de glacier', 'Blizzard blanc', 'Zéro parfait', 'Hiver éternel', { t: 'mp', v: -2, n: 2 }, 'slash smoke charge rain crystals crystals'],
+  ['Clin d\'étoile', 'Berceuse lunaire', 'Poing de comète', 'Pluie de Perséides', 'Trou de serrure du ciel', 'Première lumière', { t: 'ap', v: -2, n: 1 }, 'beam bell charge stars vortex nova'],
+  ['Vis express', 'Court-circuit', 'Presse hydraulique', 'Essaim de drones', 'Canon de siège', 'Protocole fin du monde', { t: 'ap', v: -2, n: 1 }, 'gears bolt charge gears beam nova'] ];
+KIT2.forEach((k, e) => { const st = k[7].split(' '); [['f', 50, 3, 0], ['g', 64, 4, 0], ['h', 92, 5, 0], ['i', 88, 5, 1], ['j', 128, 6, 0], ['k', 145, 6, 1]].forEach(([q, pow, cost, aoe], n) => add(`${q}${e}`, k[n], e, { cost, pow, aoe, min: 1, max: 5, cd: n > 2 ? 4 : 1, st: st[n], ...(q === 'g' ? { fx: k[6] } : {}), ...(n > 3 ? { big: 1 } : {}) })); });
 export const SKILLS = S;
 
 // nom x3, silhouette, types, tendance (pv, atk, def, vit), technique signature, style d'animation
@@ -149,8 +161,8 @@ export const ANCIENT_BASE = 192, UNIQUE_BASE = 204;
 export const MAX_LEVEL = 200;
 export const xpNeed = l => Math.round(20 + l * 12 + l * l * 2.2);
 export function learnset(sp) {
-  const e = sp.elems[0], e2 = sp.elems[1], L = [[1, 'heurt'], [1, `a${e}`], [8, `b${e}`], [12, sp.sig], [16, `e${e}`], [22, `c${e}`], [34, `d${e}`], [60, `u${e}`]];
-  if (e2 !== undefined) L.push([26, `a${e2}`], [30, `e${e2}`], [44, `c${e2}`], [90, `u${e2}`]); return L.sort((a, b) => a[0] - b[0]);
+  const e = sp.elems[0], e2 = sp.elems[1], L = [[1, 'heurt'], [1, `a${e}`], [5, `f${e}`], [8, `b${e}`], [12, sp.sig], [16, `e${e}`], [22, `c${e}`], [28, `g${e}`], [34, `d${e}`], [50, `h${e}`], [60, `u${e}`], [75, `i${e}`], [110, `j${e}`], [150, `k${e}`]];
+  if (e2 !== undefined) L.push([26, `a${e2}`], [30, `e${e2}`], [44, `c${e2}`], [56, `g${e2}`], [68, `h${e2}`], [90, `u${e2}`], [130, `j${e2}`], [175, `k${e2}`]); return L.sort((a, b) => a[0] - b[0]);
 }
 export const knownSkills = c => learnset(SPECIES[c.sp]).filter(([l]) => l <= c.lvl).map(x => x[1]);
 export function autoSkills(c) { const k = knownSkills(c); if (k.length <= 6) return k; const sig = SPECIES[c.sp].sig, r = k.filter(x => x !== sig).sort((a, b) => S[b].pow - S[a].pow), cheap = r.find(x => S[x].cost === 3 && S[x].max > 1 && S[x].pow); return [...new Set([sig, cheap, ...r.filter(x => S[x].pow)])].slice(0, 6); }
