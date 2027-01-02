@@ -35,7 +35,7 @@ def aile(s, ep, E, ouv, m, plume=0, z=1, bat=0, pli=0):
 def tete(s, p, d, R, f, m, t, w=1):
     """Crâne, museau, mâchoire ouverte, crocs, yeux, cornes. p : base du crâne, d : direction du regard."""
     ty = f.get('tete', 'rex'); L, H, Wd, ouv, cro = dict(rex=(1.5, .62, .62, .5, 7), raptor=(1.45, .42, .42, .38, 6), loup=(1.15, .46, .44, .3, 4), felin=(.8, .52, .55, .28, 3), sanglier=(1.25, .5, .5, .1, 0), ours=(.95, .5, .5, .3, 4), croco=(2.1, .36, .44, .42, 9), dragon=(1.35, .48, .48, .36, 6), cerf=(1.15, .38, .36, .0, 0), singe=(.5, .55, .62, .3, 4), serpent=(1.0, .42, .6, .45, 2), bec=(1.2, .46, .36, .25, 0), belier=(1.0, .5, .46, .0, 0), tortue=(.9, .5, .5, .25, 0), poisson=(1.0, .7, .5, .45, 6))[ty]
-    R = R * w * 1.24; d = nrm(d); u = nrm(V(-d[1], d[0], 0)); z = V(0, 0, 1); A = lambda a, b, c=0: np.asarray(p) + d * a * R + u * b * R + z * c * R; s.group(); hm = m.c; be = ty in ('bec', 'tortue'); mus = m.h if be else m.c
+    R = R * w * 1.24 * f.get('hk', 1); d = nrm(d); u = nrm(V(-d[1], d[0], 0)); z = V(0, 0, 1); A = lambda a, b, c=0: np.asarray(p) + d * a * R + u * b * R + z * c * R; s.group(); hm = m.c; be = ty in ('bec', 'tortue'); mus = m.h if be else m.c
     s.ell(A(0, 0), (R * .98, R * .86, R * .84), hm, .05, d=d, up=u); [s.ell(A(.28, .36, .5 * e), (R * .42, R * .2, R * .2), hm, .04, d=d, up=u) for e in SIDE]; s.ell(A(-.05, -.35, 0), (R * .75, R * .55, R * .78), m.b if ty not in ('bec',) else hm, .08, d=d, up=u)
     if be: s.group(); s.cone(A(.55, .12), A(.55 + L * .75, -.02), R * H, R * .2, mus, 0).cone(A(.55 + L * .75, -.02), A(.6 + L, -.42), R * .2, R * .03, mus, .02); s.group(); dj = nrm(d - u * ouv); q = A(.45, -.38); s.cone(q, q + dj * R * L * .75, R * H * .5, R * .06, M(dark(mus.c, .15)), 0)
     else:
@@ -65,6 +65,15 @@ def cornes(s, A, d, u, z, R, f, m, t):
         if 'crete' in X: pass
         if 'col' in X: [(s.group(), s.leaf(A(-.35, .1 + .0 * i, .5 * e), nrm(-d * .45 + u * math.sin(a) + z * e * math.cos(a)), R * 1.9 * k, R * .5, m.a if i % 2 else m.h, R * .08, 0, .45, up=d)) for i, a in enumerate((-.9, -.35, .2, .75, 1.3))]
         if 'ant' in X: s.group(); s.tube([A(.3, .6, .3 * e), A(.5, 1.5 * k, .6 * e), A(1.2 * k, 2.3 * k, .9 * e), A(1.9 * k, 2.2 * k, 1.0 * e)], [R * .09, R * .07, R * .06, R * .05], m.h, 8); s.ball(A(1.9 * k, 2.2 * k, 1.0 * e), R * .16, m.a)
+    if 'fri' in X: # collerette osseuse
+        for i, a in enumerate(np.linspace(-1.9, 1.9, 9)): dr = nrm(-d * .42 + u * math.cos(a) * 1.05 + z * math.sin(a)); s.group(); s.leaf(A(-.2, .0), dr, R * 1.75 * (k + .25), R * .6, m.a, R * .12, 0, .75, up=d); s.group(); s.cone(A(-.2, .0) + dr * R * 1.6 * (k + .25), A(-.2, .0) + dr * R * 2.0 * (k + .25), R * .14, .005, m.os)
+    if 'tri' in X: [(s.group(), s.tube([A(.35, .5, .5 * e), A(1.0, 1.0 + .2 * k, .62 * e), A(1.5 + .7 * k, 1.1 + .6 * k, .6 * e)], [R * .26, R * .18, .006], m.os, 10)) for e in SIDE]
+    if 'huppe' in X: s.group(); s.tube([A(.35, .55), A(-.6 * k, 1.15 * k), A(-1.7 * k, 1.9 * k), A(-2.7 * k, 2.2 * k)], [R * .3, R * .34, R * .22, .01], m.a, 12)
+    if 'casque' in X: s.group(); s.ell(A(-.05, .62), (R * .78 * k, R * .7 * k, R * .62 * k), m.h, .04, d=d, up=u); [(s.group(), s.cone(A(.75 * math.cos(q) - .1, .5, .75 * math.sin(q)), A(1.15 * math.cos(q) - .1, .75, 1.1 * math.sin(q)), R * .13, .005, m.os)) for q in np.arange(.5, 6.2, .8)]
+    if 'trompe' in X:
+        s.group(); s.tube([A(1.0, .1), A(1.75, -.35), A(2.0, -1.3), A(2.1, -2.2), A(2.7, -2.6), A(3.0, -2.1)], [R * .46, R * .4, R * .31, R * .25, R * .19, R * .15], m.c.w(pat=RIB, ps=18), 16)
+        for e in SIDE: s.group(); s.tube([A(.9, -.35, .5 * e), A(1.3, -1.3 * k, .85 * e), A(2.1 + .4 * k, -1.7 * k, .95 * e), A(2.5 + 1.0 * k, -.9 * k, .7 * e)], [R * .22, R * .19, R * .13, .006], m.os, 12); s.group(); s.ell(A(-.35, .1, .95 * e), (R * .55, R * .75, R * .14), m.c, .03, d=nrm(d - z * e * .8), up=u)
+    if 'sab' in X: [(s.group(), s.tube([A(1.05, -.1, .34 * e), A(1.2, -.85 * k - .3, .36 * e), A(1.0, -1.7 * k - .3, .32 * e)], [R * .17, R * .13, .004], m.os, 8)) for e in SIDE]
     if 'cor1' in X: s.group(); s.cone(A(.55, .55), A(1.2 * k, 2.3 * k), R * .26, .005, m.h.w(pat=RIB, ps=14))
     if 'nez' in X: s.group(); s.cone(A(1.5, .25), A(1.9, .6 + 1.1 * k), R * .26, .005, m.h)
     if 'crete' in X: [(s.group(), s.leaf(A(.5 - .32 * i, .6 + .05 * i), nrm(u * (1 - .1 * i) - d * (.35 + .28 * i)), R * (1.0 + .2 * i) * k, R * .34, m.a, R * .07, 0, .5, up=d)) for i in range(5)]
@@ -202,5 +211,24 @@ def spectre(s, f, m, t): # bête d'ombre flottante, buste griffu sur traîne
     for e in SIDE: bras(s, (.08, .96, .18 * e), (-.06, .74, .44 * e), (.34, .66, .42 * e), .075, m, 3, .15); [(s.group(), s.leaf((-.02, .98 - .1 * i, .14 * e), nrm(V(-.8, .25 - .35 * i, .7 * e)), sc(t, .3, .5, .7) * (1 - .12 * i), .12, m.a if i % 2 else m.c, .025, -.06, .5, up=(0, .3, e))) for i in range(4)]
     dos(s, Q, r, f, m, t, .3, .95); tete(s, (.24, 1.16, 0), (1, -.15, 0), .145 * h, f, m, t)
 def dragon(s, f, m, t): fauve(s, {**f, 'x': [*f['x'], 'vol']}, m, t, 1.05, 1.1)
-PLANS = dict(vou=vouivre, rap=raptor, bru=brute, fau=fauve, lou=lourd, cui=cuir, cer=cerf, sin=singe, lev=levia, ser=serp, ois=oiseau, ins=insecte, cra=crabe, poi=poisson, rai=raie, med=meduse, spe=spectre, dra=dragon)
+def sauropode(s, f, m, t): # long cou, corps en tonneau, pattes en colonnes
+    h = sc(t, 1.5, 1.2, 1.05); k = sc(t, .6, .85, 1); Q, r = corps(s, [(-1.2, .34, 0), (-.9, .42, 0), (-.55, .6, 0), (-.15, .7, 0), (.2, .7, 0), (.42, .95 - .08 * (1 - k), 0), (.56, 1.05 + .3 * k, 0), (.72, 1.12 + .55 * k, 0)], [.02, .07, .2, .3, .25, .13, .095, .085], m)
+    for e, fa, ba in ((1, .28, -.36), (-1, .1, -.56)):
+        for x, fx, r0 in ((.16, fa, .115), (-.36, ba, .13)): s.cone((x, .6, .19 * e), (fx, .09, .21 * e), r0, r0 * .78, m.c, .07); s.ell((fx + .02, .06, .21 * e), (r0 * 1.0, .07, r0 * .95), m.c, .04); [(s.group(), s.ell((fx + .1, .04, .21 * e + q), (.035, .03, .03), m.os)) for q in (-.06, 0, .06)]
+    dos(s, Q, r, f, m, t, .1, .93); queue(s, Q, f, m, t); tete(s, (.8, 1.16 + .57 * k, 0), (1, -.18, 0), .115 * h, {'tete': 'cerf', **f}, m, t)
+def plesio(s, f, m, t): # reptile des mers, quatre rames
+    h = sc(t, 1.5, 1.2, 1.05); k = sc(t, .65, .85, 1.05); Y = .5; Q, r = corps(s, [(-1.05, Y + .12, 0), (-.72, Y, 0), (-.35, Y, 0), (0, Y + .02, 0), (.26, Y + .1, 0), (.42, Y + .3 * k, 0), (.5, Y + .58 * k, 0), (.64, Y + .8 * k, 0)], [.02, .08, .21, .27, .19, .11, .09, .08], m)
+    for e in SIDE:
+        for x, L, a in ((.1, .62, -.1), (-.45, .46, -.5)): s.group(); s.leaf((x, Y - .08, .17 * e), nrm(V(a - .25, -.42, e)), L * (.7 + .4 * k), .15, m.a, .045, -.1, .55, up=(0, 1, 0))
+    dos(s, Q, r, f, m, t, .1, .93); queue(s, Q, f, m, t); tete(s, (.72, Y + .83 * k, 0), (1, -.1, 0), .115 * h, {'tete': 'raptor', **f}, m, t)
+def spirale(s, f, m, t): # coquille enroulée, bras souples
+    k = sc(t, .75, .92, 1.1); C = V(-.12, .68, 0); n = 46; P, R_ = [], []
+    for i in range(n): q = i / (n - 1); a = -.5 - 11.0 * (1 - q); ra = (.05 + .4 * q ** 1.5) * k; P.append(C + V(math.cos(a) * ra, math.sin(a) * ra, 0)); R_.append((.05 + .17 * q ** 1.3) * k)
+    s.group(); [s.cone(a, b, x, y, m.h.w(pat=RING, ps=9) if 0 else m.c, .01) for a, b, x, y in zip(P, P[1:], R_, R_[1:])]
+    for i in range(14, n - 3, 3): o = nrm(P[i] - C); s.group(); s.ring(P[i], R_[i] * 1.02, .018 * k, m.a, nrm(P[i + 1] - P[i - 1])); ('epi' in f['x'] or t > 1) and i > 24 and (s.group(), s.cone(P[i] + o * R_[i] * .9, P[i] + o * (R_[i] + .15 * k), .045 * k, .004, m.h))
+    hd = P[-1] + V(.16, -.02, 0) * k; R = .19 * k; s.group(); s.ell(hd, (R * 1.15, R, R * 1.05), m.b, .05); s.echine = [P[int(n * u)] + nrm(P[int(n * u)] - C) * R_[int(n * u)] for u in (.55, .65, .75, .85, .92)]; s.bout = P[int(n * .7)]; s.gueule = hd + V(.3, -.1, 0) * k
+    for i in range(7): a = -1.25 + i * .42; z = math.sin(a * 1.2) * .5; c = hd + V(.1, -.06, .12 * math.sin(a)) * k; s.group(); s.tube([c, c + V(.24, -.12 - .05 * (i % 2), z * .5) * k, c + V(.42, -.26 + .05 * (i % 3), z * .8) * k, c + V(.56, -.12 + .14 * (i % 2), z * .9) * k], [.055 * k, .045 * k, .032 * k, .008], m.b.w(pat=RING, ps=14) if i % 2 else m.a, 10)
+    for e in SIDE: s.eye(hd + V(.08, .06, .15 * e) * k, .07 * k, nrm(V(.5, .1, .8 * e)), f.get('oeil', '#f0b020'), .75, 1.05, '#ffe8b0', .3)
+    A = lambda a, b, c=0: hd + V(a, b, c) * R; cornes(s, A, V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), R * .8, f, m, t)
+PLANS = dict(sau=sauropode, ple=plesio, spi=spirale, vou=vouivre, rap=raptor, bru=brute, fau=fauve, lou=lourd, cui=cuir, cer=cerf, sin=singe, lev=levia, ser=serp, ois=oiseau, ins=insecte, cra=crabe, poi=poisson, rai=raie, med=meduse, spe=spectre, dra=dragon)
 def bete(s, f, t): PLANS[f['plan']](s, f, mats(f, t), t)

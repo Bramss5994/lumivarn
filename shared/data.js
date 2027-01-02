@@ -154,8 +154,14 @@ const addFam = base => ([names, body, el, st, sig, sty], i) => { const f = base 
   names.split(' ').forEach((name, s) => { const ra = rarityOf(f), k = [1, 1.18, 1.38][s] * RARITY[ra].k; SPECIES.push({ id: SPECIES.length, name, body, elems: s === 0 && el[0] !== 8 ? [el[0]] : el, family: f, stage: s, sig: `s${f}`, base: st.map(v => Math.round(v * k)), next: s < 2 ? { lvl: [18, 42][s], to: SPECIES.length + 1 } : null, rate: [0.9, 0.6, 0.35][s] * RARITY[ra].lamp, rarity: ra, ancient: false }); }); };
 const addAnc = (base, leg) => ([name, body, el, sig, sty], i) => { add(`s${base + i}`, sig, el[0], { cost: 5, min: 1, max: 5, pow: 92, aoe: 1, cd: 3, st: sty, sig: 1, big: 1 }); SPECIES.push({ id: SPECIES.length, name, body, elems: el, family: base + i, stage: 3, sig: `s${base + i}`, base: [165, 80, 76, 72], next: null, rate: i < leg ? .22 : .3, rarity: i < leg ? 4 : 5, ancient: true }); };
 FAM.forEach(addFam(0)); ANCIENTS.forEach(addAnc(100, 12)); FAM2.forEach(addFam(64)); ANCIENTS2.forEach(addAnc(120, 4)); FAM3.forEach(addFam(80)); [['Aurivarn', 'drake', [7, 0], "L'aube d'or", 'nova'], ['Azurivarn', 'drake', [1, 7], 'Marée céleste', 'wave']].forEach(addAnc(SPECIES.at(-1).family + 1, 2)); FAM.push(...FAM2, ...FAM3);
+// Échos du Val Perdu : des lignées qu'on croyait éteintes. Elles ne vivent que là.
+const VP = [50], FAM4 = [
+  ['Rugin Rugirex Rugissaure', 'golem', [0, 4], [106, 66, 54, 46], 'Mâchoire première', 'slash', VP], ['Cornillon Tricornu Tricolosse', 'quad', [4, 2], [118, 58, 66, 30], 'Charge à trois cornes', 'charge', VP], ['Plakin Plakodar Plakolithe', 'quad', [2, 4], [120, 52, 68, 26], 'Plaques de plein été', 'quake', VP],
+  ['Haucou Altocou Cimacou', 'quad', [1, 2], [130, 50, 56, 28], 'Pas de géant', 'quake', VP], ['Voiloptin Voiloptère Cielorex', 'drake', [3, 0], [90, 62, 44, 68], 'Piqué du premier ciel', 'bolt', VP], ['Laineton Lainemouth Mégalaine', 'quad', [6, 4], [126, 56, 60, 26], 'Défenses du grand hiver', 'charge', VP],
+  ['Nessin Nessonde Nessiarque', 'serp', [1, 5], [104, 60, 50, 52], 'Remous sans fond', 'vortex', VP], ['Sabrinou Sabrefauve Sabrempereur', 'quad', [6, 0], [94, 68, 46, 62], 'Deux lames de lune', 'slash', VP], ['Vélin Vélocrin Vélocéleste', 'bird', [3, 7], [84, 64, 42, 74], 'Course aux étoiles', 'rain', VP], ['Spiralin Spirocorne Spiroceste', 'shell', [1, 7], [110, 54, 66, 30], 'Spirale du fond des âges', 'vortex', VP]];
+FAM4.forEach(addFam(130)); FAM4.forEach((f, i) => { FAM[130 + i] = f; }); [['Tyrandor', 'golem', [0, 4], 'Le premier cri', 'nova']].forEach(addAnc(145, 0)); [['Cielonyx', 'drake', [3, 7], "L'ombre sur la vallée", 'bolt']].forEach(addAnc(146, 1)); // 316 à 345, 346, 347
 // Légendaires errants : ils apparaissent dans les hautes herbes, rarement, une fois les conditions réunies.
-export const ERRANTS = [{ sp: 315, sceaux: 6, biomes: ['beach', 'mer', 'large', 'coral', 'drowned', 'abyss', 'cloud', 'prairie'], ou: 'près des eaux', chance: 70 }, { sp: 314, sceaux: 12, biomes: ['gold', 'desert', 'pharaon', 'canyon', 'ember', 'cloud', 'star', 'prairie'], ou: 'là où la lumière est dorée', chance: 80 }], errant = (p, r, rng = Math.random) => ERRANTS.find(e => p.seals.length >= e.sceaux && p.dex[e.sp] !== 2 && e.biomes.includes(REGIONS[r].biome) && rng() * e.chance < 1);
+export const ERRANTS = [{ sp: 315, sceaux: 6, biomes: ['beach', 'mer', 'large', 'coral', 'drowned', 'abyss', 'cloud', 'prairie'], ou: 'près des eaux', chance: 70 }, { sp: 314, sceaux: 12, biomes: ['gold', 'desert', 'pharaon', 'canyon', 'ember', 'cloud', 'star', 'prairie'], ou: 'là où la lumière est dorée', chance: 80 }, { sp: 347, sceaux: 5, biomes: ['prehisto'], ou: 'dans le Val Perdu', chance: 60 }], errant = (p, r, rng = Math.random) => ERRANTS.find(e => p.seals.length >= e.sceaux && p.dex[e.sp] !== 2 && e.biomes.includes(REGIONS[r].biome) && rng() * e.chance < 1);
 // Elian, le fils du professeur : il t'attend de ville en ville. r : où, s : sceaux nécessaires, n : nombre d'Échos.
 export const ELIAN = [
   { r: 0, s: 0, n: 1, d: ["Alors c'est toi, le nouveau protégé de mon père ?", "Moi, c'est Elian. Il ne t'a pas parlé de moi ? Typique.", "J'ai pris l'Écho qui bat le tien. Exprès. On vérifie ?"], g: "Un coup de chance. Le premier l'est toujours.", p: "Dis à mon père que j'ai gagné. Ou non. Il ne posera pas la question." },
@@ -215,6 +221,7 @@ export const REGIONS = [
 // une grotte par zone, numérotées à la suite des zones
 export const LAST = 10, ZONES = REGIONS.length, FREE = [11, 12, 13, 14, 15, 20, 21, 22, 23, 24], BOOK2 = 16, FINAL = 19, grotteDe = r => ZONES + r;
 REGIONS.push(...GROTTES.map(([name, unique], zone) => { const z = REGIONS[zone], req = z.lv + 6; return { name, village: name, biome: z.biome, el: z.el, lv: req, req, zone, unique, dungeon: true }; }));
+export const VAL = 2 * ZONES; REGIONS.push({ name: 'Val Perdu', village: 'Camp des Fouilleurs', biome: 'prehisto', el: [4, 2], lv: 48, req: 48, zone: 4, unique: 346, dungeon: true, val: true });
 const NEED = { 11: 2, 12: 3, 13: 6, 14: 8, 15: 9, 16: 10, 17: 16, 18: 17, 19: 18, 20: 0, 21: 4, 22: 1, 23: 2, 24: 15 };
 // Chapitre de l'histoire -> zone, et inversement (les arènes libres n'ont pas de chapitre)
 export const chapZone = c => c <= LAST ? c : c + 5, zoneChap = r => r <= LAST ? r : r >= BOOK2 && r <= FINAL ? r - 5 : -1;
@@ -228,10 +235,10 @@ export const regionLevel = r => [REGIONS[r].lv, REGIONS[r].lv + 5], arenaLevel =
 const stageFor = lv => lv >= 42 ? 2 : lv >= 18 ? 1 : 0;
 export function wildPool(r) {
   const lv = regionLevel(r)[1], stage = stageFor(lv), el = REGIONS[r].el, out = [];
-  for (const sp of SPECIES) { if (sp.ancient) continue; const zone = REGIONS[r].dungeon ? REGIONS[r].zone : r, home = FAM[sp.family][6], fam = FAM[sp.family][2], w = home ? (home.includes(zone) ? 9 : 0) : fam[0] === el[0] ? 5 : fam[0] === el[1] ? 4 : (sp.family * 7 + r * 5) % 13 < 2 ? 1 : 0; if (!w) continue; const q = w * RARITY[sp.rarity].w / 5; if (sp.stage === stage) out.push([sp.id, q * 2]); else if (sp.stage === stage - 1) out.push([sp.id, q * 1.2]); }
+  for (const sp of SPECIES) { if (sp.ancient) continue; const zone = REGIONS[r].val ? r : REGIONS[r].dungeon ? REGIONS[r].zone : r, home = FAM[sp.family][6], fam = FAM[sp.family][2], w = home ? (home.includes(zone) ? 9 : 0) : REGIONS[r].val ? 0 : fam[0] === el[0] ? 5 : fam[0] === el[1] ? 4 : (sp.family * 7 + r * 5) % 13 < 2 ? 1 : 0; if (!w) continue; const q = w * RARITY[sp.rarity].w / 5; if (sp.stage === stage) out.push([sp.id, q * 2]); else if (sp.stage === stage - 1) out.push([sp.id, q * 1.2]); else if (REGIONS[r].val) out.push([sp.id, q]); }
   return out;
 }
-export const teamPool = (els, lvl) => SPECIES.filter(x => !x.ancient && els.includes(x.elems[0]) && x.stage === stageFor(lvl));
+export const teamPool = (els, lvl) => SPECIES.filter(x => !x.ancient && x.family < 130 && els.includes(x.elems[0]) && x.stage === stageFor(lvl));
 export const STARTERS = [0, 48, 93]; // Broussin, Crépitou, Lunelot
 
 // ---------- grande histoire : 11 chapitres ----------
@@ -444,3 +451,6 @@ export const FEATS = [
 export const CRAFT = [{ in: { lantern: 3 }, out: { lantern2: 1 } }, { in: { lantern2: 3 }, out: { lantern3: 1 } }, { in: { potion: 3 }, out: { potion2: 1 } }, { in: { potion2: 3 }, out: { potion3: 1 } }, { in: { essence: 2, potion: 1 }, out: { spark: 1 } }, { in: { spark: 2, lantern2: 1 }, out: { essence: 5 } }, { in: { essence: 6 }, buff: 'atk', name: 'Affûtage', desc: '+20 % de dégâts pendant 15 minutes' }, { in: { essence: 6 }, buff: 'def', name: 'Cuirasse', desc: '-20 % de dégâts reçus pendant 15 minutes' }];
 // Tour des Échos : chaque étage est plus dur, jusqu'au niveau 200
 export const towerLevel = n => Math.min(200, 60 + n * 5), TOWER_MAX = 60;
+
+// quêtes du camp des fouilleurs
+[['Fouilleuse Irma', 'beat', 6, 'Terrain miné', "On a planté douze piquets ce matin. Il en reste un. Les Échos d'ici adorent mâcher le bois. Calme six d'entre eux, et je te garde le dernier piquet en souvenir.", 'Dix piquets debout ! Le onzième, c\'était moi. Je me suis assise dessus.'], ['Croqueur Basile', 'catch', 4, 'Portraits de famille', "Soixante-six millions d'années sans un seul portrait correct. Capture quatre Échos du Val, que je les dessine de près. De loin, ils bougent.", "Regarde ce sourire ! Enfin, ces dents. C'est pareil, non ?"], ['Vieux Ferdinand', 'beat', 10, 'La nuit des pas', "Ça fait boum, la nuit. Boum, boum, boum. Et le matin, mes bottes ne sont plus à la même place. Dix combats, et ils apprendront le silence.", "J'ai dormi comme une pierre. Une pierre heureuse."]].forEach(([who, kind, n, title, text, thanks], i) => QUESTS.push({ id: `${VAL}s${i}`, r: VAL, i, who, kind, n, title, text, thanks, reward: { money: 2600 + i * 700, lantern3: 2, essence: 6 + i * 2 } }));

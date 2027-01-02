@@ -122,19 +122,35 @@ T = """0 lou sanglier feu,cri - #6f4c34 #c9a87a #4f8f3c #efe2c0 poi
 308 ois - arm,crete,ven - #906030 #ecd8a4 #2858a0 #e0b040 rai
 311 bru croco pla,epi2,mas - #48703c #d8c888 #c09030 #e0c878 eca
 314 dra dragon cor2,epi,crin,qfl,col - #d8981c #fff0b0 #f8d048 #fffbe0 eca
-315 vou dragon cor2,epi,crin,nqu,col - #2a62d0 #e8f4ff #48c8f8 #f8f4e0 eca"""
+315 vou dragon cor2,epi,crin,nqu,col - #2a62d0 #e8f4ff #48c8f8 #f8f4e0 eca
+316 bru rex cri2,nez - #8a3c2c #e8c088 #f0a030 #d8c8a8 rai
+319 lou tortue fri,tri,nez - #5c7a4c #e0cc98 #e07840 #f0e4c8 eca
+322 lou tortue pla,mas - #4c6c50 #d8cc90 #e88838 #e8d8b0 eca
+325 sau - epi - #5a84a0 #e8dcb8 #e0a048 #e8d8b0 tac
+328 vou bec huppe - #8c5038 #f0d4a0 #e84c38 #e8c870 poi
+331 lou ours trompe,crin,mou - #80583c #c8a078 #a87850 #f0e8d0 poi
+334 ple - nag - #2c6c80 #e0e4c8 #50c0b0 #d8e0d0 tac
+337 fau felin sab,crin - #c89048 #f4e4c0 #784828 #f0e8d0 rai
+340 rap raptor plume,crete,ven - #4c5c9c #f0dcb0 #e8a830 #f0d080 rai
+343 spi - ant - #b06c48 #f0d8c0 #e8b860 #f4e8d8 eca
+346 bru rex fla,cor3,epi2,qfl - #3c2c30 #c87848 #f87828 #f0e0c0 eca
+347 vou bec huppe,cor2,ven,epi - #2c3c78 #f0dca0 #f0b838 #f8f0d8 tac"""
 F = {}
 for l in T.split('\n'):
     i, plan, te, x, _, *c, peau = l.split(); F[int(i)] = dict(plan=plan, x=x.split(','), c=c, peau=peau, oeil=('#f0b020', '#e84a30', '#50c8a0', '#f0e060')[int(i) % 4], **({} if te == '-' else {'tete': te}))
-PLUS = dict(fau=['vol', 'cor3', 'epi2', 'vol'], lou=['cor3', 'epi2', 'mas', 'vol'], cer=['vol', 'col', 'epi2', 'cor1'], sin=['cor3', 'cor2', 'bel', 'epi2', 'cor1'], rap=['epi2', 'lam', 'cor3'], bru=['cor2', 'epi2', 'pla'], cui=['cor3', 'lam', 'epi2', 'cor1'], lev=['epi2', 'cor3', 'col'], ser=['cor2', 'lam', 'cor3'], ois=['cor3', 'lam', 'cor1'], ins=['faux', 'cor3', 'epi'], cra=['cor3', 'cri', 'pla'], poi=['cor3', 'cri', 'dar'], rai=['epi2', 'cor3', 'lam'], med=['cor1', 'cor2', 'col'], spe=['fla', 'col', 'epi2'], vou=['epi2', 'cor3', 'lam'], dra=['col'])
+PLUS = dict(fau=['vol', 'cor3', 'epi2', 'vol'], lou=['cor3', 'epi2', 'mas', 'vol'], cer=['vol', 'col', 'epi2', 'cor1'], sin=['cor3', 'cor2', 'bel', 'epi2', 'cor1'], rap=['epi2', 'lam', 'cor3'], bru=['cor2', 'epi2', 'pla'], cui=['cor3', 'lam', 'epi2', 'cor1'], lev=['epi2', 'cor3', 'col'], ser=['cor2', 'lam', 'cor3'], ois=['cor3', 'lam', 'cor1'], ins=['faux', 'cor3', 'epi'], cra=['cor3', 'cri', 'pla'], poi=['cor3', 'cri', 'dar'], rai=['epi2', 'cor3', 'lam'], med=['cor1', 'cor2', 'col'], spe=['fla', 'col', 'epi2'], vou=['epi2', 'cor3', 'lam'], dra=['col'], sau=['pla', 'cor1', 'col'], ple=['cor3', 'epi', 'cri'], spi=['cor1', 'cri'])
 CORNE = {'cor1', 'cor2', 'cor3', 'bel', 'bois', 'col'}
 def fiche(n): # la forme finale gagne un attribut que les deux premières n'ont pas
-    if n in F and (192 <= n < 212 or 260 <= n < 266 or n > 313): return F[n], 3
+    if n in F and (192 <= n < 212 or 260 <= n < 266 or n in (314, 315, 346, 347)): return F[n], 3
     for s in (0, 1, 2):
         if n - s in F:
             f = F[n - s]
+            if s == 2 and n in (321, 333): return {**f, 'x': [*f['x'], 'epi2']}, 2
             if s == 2:
                 L = [q for q in PLUS[f['plan']] if q not in f['x'] and not (q in CORNE and CORNE & set(f['x']))]
                 if L: q = L[(n // 3) % len(L)]; f = {**f, 'x': [*f['x'], q]}
             return f, s
 F[314]['oeil'] = '#40e0ff'; F[315]['oeil'] = '#ffd040'; F[315]['vole'] = 1
+F[316]['x'] = ['pla', 'nez', 'mas']; F[346]['oeil'] = '#60f0ff'; F[347]['oeil'] = '#60f0ff'
+F[319]['hk'] = 1.25; F[331]['hk'] = 1.1; F[316]['hk'] = 1.1; F[346]['hk'] = 1.12
+for n_ in (328, 347): F[n_]['plan'] = 'vou'

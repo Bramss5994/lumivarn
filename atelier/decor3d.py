@@ -1,9 +1,12 @@
 """Décors en volume : chaque sculpture devient un maillage allégé, à l'échelle d'une case. Usage : python3 decor3d.py dossier [préfixes]"""
 import sys; AR = sys.argv[:]; sys.argv[1:] = ['/tmp/vide']
 AR0 = AR; import modele, decor, decor2, inside, os, json; from modele import *; from multiprocessing import get_context
-AR = AR0; J = dict(decor.JOBS); J.update(inside.I); J.update(decor2.J); import decor4; J.update(decor4.J4); J = {k: v for k, v in J.items() if not k.startswith(('grass_', 'flower_', 'o_', 'pousse_', 'sphere', 'roule', 'ouvre'))}
+AR = AR0; J = dict(decor.JOBS); J.update(inside.I); J.update(decor2.J); import decor4; J.update(decor4.J4); import decor5; J.update(decor5.J5); J = {k: v for k, v in J.items() if not k.startswith(('grass_', 'flower_', 'o_', 'pousse_', 'sphere', 'roule', 'ouvre'))}
 def budget(k):
     if k.startswith('tree_'): return 1900, 90
+    if k == 'volcan': return 9000, 170
+    if k == 'x_cotes': return 3600, 130
+    if k == 'x_nid': return 2200, 110
     if k.startswith('x_'): return dict(x_mur=900, x_esc=420, x_joue=420, x_balus=1100, x_pil=700, x_banmur=900, x_banmat=1700, x_puits=2600, x_lierre_0=1100, x_lierre_1=1100, x_fougere=420, x_rocher_0=700, x_rocher_1=700, x_rocher_2=700, x_buisson_0=1100, x_buisson_1=1400, x_buisson_2=800).get(k, 1300), 120
     if k.startswith(('rock_', 'stal_')): return 650, 70
     if k.startswith('b_castle') or k == 'pyramide': return 15000, 230
@@ -20,7 +23,7 @@ def nz3(P, f, sd=0):
     return r
 def patine(o, k):
     """Matières vieillies : couleurs rabattues, tuiles en ardoise nuancée, pierre humide en bas, mousse, usure."""
-    P, N, c, e = o[:, :3], o[:, 3:6], o[:, 6:9].copy(), o[:, 10]; L = (c @ [.3, .59, .11])[:, None]; S = c.max(1) - c.min(1); bat = k.startswith(('b_', 'grotte', 'pyr')); veg = k.startswith(('tree_', 'x_buisson', 'x_lierre', 'x_foug')); feu = (e > .6) | ((c[:, 0] > .8) & (c[:, 2] < .45) & (c[:, 1] > .35) & (e > .3))
+    P, N, c, e = o[:, :3], o[:, 3:6], o[:, 6:9].copy(), o[:, 10]; L = (c @ [.3, .59, .11])[:, None]; S = c.max(1) - c.min(1); bat = k.startswith(('b_', 'grotte', 'pyr')) and k != 'grotte_prehisto'; veg = k.startswith(('tree_', 'x_buisson', 'x_lierre', 'x_foug')); feu = (e > .6) | ((c[:, 0] > .8) & (c[:, 2] < .45) & (c[:, 1] > .35) & (e > .3))
     n1, n2 = nz3(P, 1.7, 1), nz3(P, 6.5, 2); sat, val = (.66, .92) if bat else (.86, 1.0) if veg else (.72, .9); sat, val = (.95, 1.5) if k.startswith('x_ban') else (sat, val); d = L + (c - L) * sat; froid = np.clip((c[:, 2] - c[:, 0]) * 2.2, 0, 1)[:, None] * (S > .15)[:, None] * (.0 if veg else 1)
     d = d * (1 - .5 * froid) + np.array([.27, .30, .38]) * (.55 + .9 * L) * .5 * froid; d *= val * (.68 + .42 * n1 + .26 * n2)[:, None]
     if not veg:

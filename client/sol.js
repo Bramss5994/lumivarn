@@ -35,8 +35,8 @@ export function peindreSol(q, S, CS, cx, cy, { world, tex, biomeOf, STONE, ROAD 
   }
 }
 // Parois de grotte : bords naturels, hauteur de roche éclairée, sommet dans le noir. Peint par-dessus le sol, avec les mêmes courbes.
-const TEINTE = { roche: [[74, 62, 92], [26, 20, 40]], glace: [[96, 140, 176], [24, 40, 66]], lave: [[92, 54, 52], [30, 14, 22]], tombe: [[196, 146, 88], [52, 34, 26]] };
-export const styleGrotte = b => ['desert', 'pharaon'].includes(b) ? 'tombe' : ['snow', 'ice', 'banquise', 'cloud'].includes(b) ? 'glace' : ['ash', 'ember', 'canyon'].includes(b) ? 'lave' : 'roche';
+const TEINTE = { roche: [[74, 62, 92], [26, 20, 40]], glace: [[96, 140, 176], [24, 40, 66]], lave: [[92, 54, 52], [30, 14, 22]], tombe: [[196, 146, 88], [52, 34, 26]], val: [[128, 104, 78], [30, 46, 30]] };
+export const styleGrotte = b => b === 'prehisto' ? 'val' : ['desert', 'pharaon'].includes(b) ? 'tombe' : ['snow', 'ice', 'banquise', 'cloud'].includes(b) ? 'glace' : ['ash', 'ember', 'canyon'].includes(b) ? 'lave' : 'roche';
 export function peindreParois(q, S, CS, cx, cy, { world, tex, biomeOf }) {
   const X0 = cx * CS, Y0 = cy * CS, G = CS + 6, M = CS * N + 2, L = CS * S, o = new Float32Array(G * G); let un = false; for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const m = world.at(X0 + i - 3, Y0 + j - 3) === T.WALL || Y0 + j - 3 < ZH; o[j * G + i] = m ? 0 : 1; un ||= m; } if (!un) return;
   const st = styleGrotte(biomeOf(X0 + 4, Y0 + 4)), dr = st === 'tombe', [cl, no] = TEINTE[st], F = (x, y) => { const u = x - .5, v = y - .5, a = Math.round(u), b = Math.round(v), f = u - a, h = v - b, A = [.5 * (.5 - f) ** 2, .75 - f * f, .5 * (.5 + f) ** 2], B = [.5 * (.5 - h) ** 2, .75 - h * h, .5 * (.5 + h) ** 2]; let r = 0; for (let m = 0; m < 3; m++) for (let n = 0; n < 3; n++) r += (o[(b + m + 2) * G + a + n + 2] ?? 0) * A[n] * B[m]; return r; };
