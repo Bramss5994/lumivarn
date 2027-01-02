@@ -7,7 +7,7 @@ OutFile "${SORTIE}"
 InstallDir "$LOCALAPPDATA\Programs\Lumivarn"
 InstallDirRegKey HKCU "Software\Lumivarn" "Dossier"
 RequestExecutionLevel user
-BrandingText "Lumivarn ${VERSION}"
+BrandingText "Lumivarn, accès anticipé"
 !define MUI_ICON "lumivarn.ico"
 !define MUI_UNICON "lumivarn.ico"
 !define MUI_ABORTWARNING
@@ -65,7 +65,7 @@ Section
   CreateShortCut "$DESKTOP\Lumivarn.lnk" "$INSTDIR\Lumivarn.exe" "" "$INSTDIR\lumivarn.ico"
   WriteRegStr HKCU "Software\Lumivarn" "Dossier" "$INSTDIR"
   WriteRegStr HKCU "${CLE}" "DisplayName" "Lumivarn"
-  WriteRegStr HKCU "${CLE}" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "${CLE}" "DisplayVersion" "Accès anticipé"
   WriteRegStr HKCU "${CLE}" "DisplayIcon" "$INSTDIR\lumivarn.ico"
   WriteRegStr HKCU "${CLE}" "UninstallString" '"$INSTDIR\Desinstaller.exe"'
   WriteRegStr HKCU "${CLE}" "QuietUninstallString" '"$INSTDIR\Desinstaller.exe" /S'

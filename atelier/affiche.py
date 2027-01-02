@@ -88,6 +88,44 @@ def scene(ciel, hz, astre, cretes, sol, seed=1, nuages=None, etoiles=0, eau=None
                     Y=int(t[0][px_])+4-h_+j; w=j*1.05; xs=np.arange(int(px_-w),int(px_+w)+1); xs=xs[(xs>=0)&(xs<W)]; im[Y,xs[xs<px_+w*.25]]=hx(pyr[2][0] if j%5 else pyr[2][1]); im[Y,xs[xs>=px_+w*.25]]=hx(pyr[2][2])
     if sol: s_,b,C=sol; t=b-6*(bruit(x,s_,3,.02)*2-1); n=b2(x,y,s_+1,.1); c=rampe(.7-(y-t)/62+(n-.5)*.75,C,T); m=y>t; im[m]=c[m]; e=(y>t)&(y<t+1.3); im[e]=hx(C[-1])
     return im
+def ruis(y): return 300-(y-168)*1.02+20*np.sin((y-168)/15.), 2.5+(y-168)*.17 # centre et demi-largeur du ruisseau (même formule dans titre.js)
+def falaise():
+    """Coucher de soleil : le roi d'or sur sa falaise, la vallée et son ruisseau."""
+    W,H=640,270; x,y,T=toile(W,H); hz=150; sx,sy=262,126; r=np.random.default_rng(8)
+    im=rampe(1-y/hz,['#fff0b0','#ffcc70','#ff9a50','#f06850','#c04068','#803070','#482868','#281c50'],T)
+    for _ in range(60): X,Y=int(r.integers(0,W)),int(r.random()**1.5*46); im[Y,X]=hx('#ffe8d0' if r.random()<.5 else '#c8a0d8')
+    d=np.hypot(x-sx,(y-sy)*1.25); g=np.clip(1-d/190,0,1); m=(g*.95+T*.5>.38)&(y<hz); L=rampe(g,['#ff9a50','#ffbc60','#ffdc84','#fff4c0'],T); im[m]=L[m]
+    a=np.arctan2(y-sy,x-sx); ray=(np.cos(a*18+.6)>.72)&(d<330)&(y<sy+4); m=ray&(T+.5<.34*np.clip(1.2-d/330,0,1)); im[m]=hx('#ffe9a0')
+    for s_,yy,A,C in ((11,34,15,['#8c3c70','#c05870','#f08870','#ffc088']),(19,64,12,['#b84c68','#e87860','#ffac70','#ffe0a0']),(23,92,9,['#d86858','#f89860','#ffc880','#fff0b8'])):
+        n=b2(x,y*3.4,s_,.012,5); v=n*np.exp(-((y-yy)/A)**2)*1.95-.62; m=v+T*.16>.12; c=rampe(v*1.5,C,T); im[m]=c[m]
+    dd=np.hypot(x-sx,y-sy); im[dd<23]=hx('#fffbe4'); im[(dd>=23)&(dd<25)]=hx('#fff0a8')
+    for s_,b,A,f,C in ((2,hz+2,62,.011,['#a84870','#c86078','#e88878']),(7,hz+6,38,.02,['#7c3868','#9c4870','#c86878'])): # montagnes
+        t=b-A*np.clip(bruit(x,s_,5,f)*1.7-.5,0,1)*(1-.75*np.exp(-((x-sx)/70)**2)); m=(y>t)&(y<hz+12); gr=np.gradient(t,axis=1)*np.sign(sx-x); c=rampe(.45+gr*.55-(y-t)*.006,C,T); im[m]=c[m]; e=(y>t)&(y<t+1.1); im[e]=hx(C[-1])
+    def pre(t,C,s_,ech,rim): n=b2(x,y*1.6,s_,.07); v=.84-(y-t)/ech+(n-.5)*.7+.16*np.exp(-((x-sx)/130)**2); m=y>t; c=rampe(v,C,T); im[m]=c[m]; im[(y>t)&(y<t+1.3)]=hx(rim)
+    t=160-9*(bruit(x,31,3,.016)*2-1); pre(t,['#3c2c50','#54405a','#7c6058','#b08858'],32,30,'#ffc070')
+    for _ in range(70): X=int(r.integers(0,W)); abs(X-sx)>26 and sapin(im,X,t[0][X]+4+r.integers(0,8),int(r.integers(9,19)),['#a06848','#4c3c54','#302844'],r)
+    t=176-7*(bruit(x,37,3,.013)*2-1)+6*np.exp(-((x-292)/40)**2); pre(t,['#243038','#34503c','#5c7840','#98a048','#dcc060'],38,64,'#ffe488')
+    for _ in range(26): X=int(r.integers(0,W)); (X<190 or X>380) and sapin(im,X,t[0][X]+3+r.integers(0,5),int(r.integers(18,34)),['#98783c','#3c5440','#202c38'],r)
+    # premier plan
+    t2=205-5*(bruit(x,51,3,.018)*2-1); n=b2(x,y,52,.1); v=.74-(y-t2)/95+(n-.5)*.75; m=y>t2; c=rampe(v,['#182430','#24443a','#3c6c3c','#6c9440','#b4b04c'],T); im[m]=c[m]
+    # ruisseau : reflets du ciel, berges claires
+    c_,w_=ruis(y); q=np.abs(x-c_+2*np.sin(y*.9)); m=(y>t+2)&(q<w_+2.2); im[m]=hx('#e8c070'); m=(y>t+2)&(q<w_+1); im[m]=hx("#2c2c48"); m=(y>t+2)&(q<w_); w=rampe(.62-(y-168)/260+.34*np.exp(-((x-c_)/(w_*.6+1))**2)-.2+.14*np.sin(y*2.3+np.sin(x*.3+y)*2),['#283870','#3c5c98','#5c8cb0','#a8b0b0','#ffcc88','#fff6d8'],T); im[m]=w[m]
+    for _ in range(520):
+        X=int(r.integers(2,W-3)); Y=int(t[0][X]+4+r.random()**.7*(H-t[0][X]-7)); cc,ww=ruis(Y)
+        if abs(X-cc)<ww+4: continue
+        k=r.random(); C=hx(r.choice(['#d8cc60','#2c5038','#84a848'])); im[Y,X]=C; im[Y-1,X+int(r.integers(-1,2))]=C
+        if k<.14: C=hx(r.choice(['#ffe0d0','#ff9878','#ffd858','#e0a0e0'])); im[Y,X-1]=im[Y,X+1]=im[Y-1,X]=im[Y+1,X]=C; im[Y,X]=hx('#fff8c0')
+    for X,Y,R_ in ((246,214,5),(286,205,4),(188,246,7),(262,236,5),(214,222,3)): # galets des berges
+        m=((x-X)/R_)**2+((y-Y)/(R_*.6))**2<1; im[m]=rampe(.55-(x-X)/R_*.35-(y-Y)/R_*.5,['#3c2c44','#6c4c54','#a87858','#e8b070'],T)[m]
+    # falaise : surplomb au couchant, flanc dans l'ombre
+    top=164-5*(bruit(x,21,4,.05)*2-1)-9*np.clip((x-500)/90,0,1); bord=404+np.where(y<176,(y-166)*.2,0)+np.clip((y-172)/16,0,1)*24-np.clip((y-196)/80,0,1)**1.3*44+9*(bruit(y*1.0,77,4,.05)*2-1)+4*(b2(x,y,78,.09)-.5)
+    M_=(y>top)&(x>bord); stra=bruit(x+18*np.sin(y*.04),23,5,.055); fis=bruit(x+12*np.sin(y*.09),25,4,.11); lum=np.exp(-np.clip(x-bord,0,999)/46); v=.16+.62*lum+(stra-.5)*1.05-(fis<.3)*.22-(y-top)/420+.07*np.sin(y*.5+stra*9); c=rampe(v,['#1c1028','#34203c','#5c3444','#90504a','#d08050','#ffc070','#ffe8a0'],T); im[M_]=c[M_]
+    e=M_&(x<bord+1.6); im[e]=hx('#fff0b0'); h_=M_&(y<top+5+3*(bruit(x,91,2,.3))); gc=rampe(.35+.6*np.exp(-(x-404)/60)-(y-top)/12,['#24443a','#5c7c3c','#b0a848','#ffe070'],T); im[h_]=gc[h_]; im[(y>top)&(y<top+1.2)&(x>bord)]=hx('#fff0a0')
+    for _ in range(50): X=int(r.integers(408,W-2)); Y=int(top[0][X]); C=hx('#f0d868' if X<470 else '#7c8c48'); im[Y-int(r.integers(1,4)):Y+1,X]=C
+    for X,h1 in ((566,48),(590,62),(614,52),(632,70)): sapin(im,X,int(top[0][X])+4,h1,['#7c5440','#30303c','#1c1c2c'],r)
+    for _ in range(9): # touffes accrochées à la paroi
+        Y=int(r.integers(184,250)); X=int(bord[Y][500]+r.integers(8,80)); [im.__setitem__((min(H-1,Y+abs(j)//2),min(W-1,X+j)),hx(['#3c5c38','#88903c'][j<0])) for j in range(-5,6)]
+    return im
 SC=dict(
  nuit=dict(ciel=['#3a3a78','#282860','#1a1a4a','#100f34','#080820'],hz=150,astre=(400,42,13,'#f8f4d8','#8890d0'),etoiles=150,cretes=[(61,140,40,.012,['#12122e','#1c1c44','#2a2c5c']),(62,160,26,.018,['#0a1420','#102430','#1c3c44'])],sol=(63,172,['#060c10','#0c1a1c','#16302c','#2a5040']),arbres=(1,40,14,30,['#1c4048','#102830','#081418']),seed=3),
  foret=dict(ciel=['#f8f0b0','#b8e088','#68b870','#388068','#205058'],hz=150,astre=(150,60,16,'#fffce0','#f8f8a0'),cretes=[(71,130,34,.015,['#306848','#4c9058','#78b868']),(72,158,24,.02,['#184834','#287040','#48a048'])],sol=(73,172,['#103020','#1c5430','#349044','#70c850']),arbres=(0,70,26,56,['#58a858','#2c7848','#184c38']),seed=4),
@@ -95,5 +133,5 @@ SC=dict(
  desert=dict(ciel=['#ffe8b0','#ffb868','#f08050','#b84c60','#602858'],hz=150,astre=(260,84,20,'#fff8d8','#ffd070'),cretes=[(91,150,26,.01,['#a85038','#d07848','#f0a860']),(92,172,22,.014,['#98502c','#cc803c','#f0b860'])],sol=(93,182,['#7c3c24','#b06830','#dca048','#f8d880']),pyr=(0,[(130,52),(205,34),(400,66)],['#f8c878','#e0a050','#a85c38']),seed=6),
  brume=dict(ciel=['#9898b0','#70708c','#4c4c6c','#30304c','#1c1c30'],hz=150,astre=(300,50,14,'#c8c8d8','#9090a8'),nuages=[(14,60,26,['#585870','#707088','#9090a4']),(15,110,22,['#606078','#848498','#a8a8b8'])],cretes=[(61,140,40,.012,['#3c3c54','#505068','#686880']),(62,162,26,.018,['#2c2c40','#3c3c54','#54546c'])],sol=(63,176,['#1c1c2c','#2c2c40','#404058','#5c5c74']),arbres=(1,36,14,30,['#4c4c64','#38384c','#242434']),seed=3))
 if __name__=='__main__':
-    o=sys.argv[1]; Image.fromarray(or_().clip(0,255).astype('uint8')).save(o+'/or.webp',lossless=True,method=6); Image.fromarray(menu().clip(0,255).astype('uint8')).save(o+'/pre.webp',lossless=True,method=6)
+    o=sys.argv[1]; Image.fromarray(falaise().clip(0,255).astype('uint8')).save(o+'/or.webp',lossless=True,method=6); Image.fromarray(menu().clip(0,255).astype('uint8')).save(o+'/pre.webp',lossless=True,method=6)
     for k,v in SC.items(): Image.fromarray(scene(**v).clip(0,255).astype('uint8')).save(f'{o}/{k}.webp',lossless=True,method=6)

@@ -39,4 +39,4 @@ jobs:
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           V=v$(jq -r .version manifeste.json)
-          gh release view "$V" >/dev/null 2>&1 && gh release upload "$V" Lumivarn-Installation.exe --clobber || gh release create "$V" Lumivarn-Installation.exe --target "$GITHUB_SHA" --title "Lumivarn ${V#v}" --notes "Télécharge Lumivarn-Installation.exe et ouvre-le. Si tu as déjà le jeu, il se met à jour tout seul."
+          gh release view "$V" >/dev/null 2>&1 && gh release upload "$V" Lumivarn-Installation.exe --clobber || gh release create "$V" Lumivarn-Installation.exe --target "$GITHUB_SHA" --title "Lumivarn, accès anticipé" --notes "Télécharge Lumivarn-Installation.exe et ouvre-le. Si tu as déjà le jeu, il se met à jour tout seul."
