@@ -6,3 +6,8 @@ export function flammes() {
     for (let i = 0; i < 4; i++) { const q = (f / FN + i * .25) % 1; g.fillStyle = i % 2 ? '#ffc040' : '#f88a24'; g.fillRect(f * FW + Math.round(FW / 2 + Math.sin(i * 4 + q * 5) * 8), Math.round((1 - q) * FH * .55), 1, 1); } }
   return F;
 }
+// Plateforme de sauvegarde : disque de runes bleues, 48 pixels, 16 images de rotation
+const RU = []; export function rune(k) {
+  k = ((k % 16) + 16) % 16; if (RU[k]) return RU[k]; const N = 48, c = RU[k] = Object.assign(document.createElement('canvas'), { width: N, height: N }), g = c.getContext('2d'), a0 = k / 16 * Math.PI / 4;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x - 23.5, v = y - 23.5, r = Math.hypot(u, v), a = Math.atan2(v, u); let q = ''; if (r < 23.6) q = '#0c2c58'; if (r < 22.4) q = '#1c6cc0'; if (r < 20.8) q = '#0e3468'; if (r < 23.2 && r > 21.4) q = '#8ce8ff'; if (r < 18.2 && r > 16.9) q = '#38a8f0'; const s = ((a + a0) / (Math.PI / 4) % 1 + 1) % 1; if (r > 11.6 && r < 16 && s > .3 && s < .7) q = (Math.round(r) + Math.round(s * 9)) % 3 ? '#58d0ff' : '#d8fbff'; if (r < 9.6 && r > 8.3) q = '#8ce8ff'; const b = Math.abs(Math.cos((a - a0 * 2) * 2)); if (r < 8 && r < 2.4 + 5.6 * b ** 6) q = '#e8fdff'; if (q) { g.fillStyle = q; g.fillRect(x, y, 1, 1); } } return c;
+}
